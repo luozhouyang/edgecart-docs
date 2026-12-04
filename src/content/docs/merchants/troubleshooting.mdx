@@ -1,0 +1,67 @@
+---
+title: Troubleshooting
+description: Fix common admin, storefront, checkout, and email problems.
+sidebar:
+  order: 150
+---
+
+## Admin access
+
+**“Membership required”** — the deployment store already has an owner and your
+account is not a member. Ask the owner or deployment operator to add you.
+
+**`/admin/stores` redirects** — this is expected. EdgeCart has one store per
+deployment; `/admin/stores` opens **Store settings**.
+
+## Products and storefront
+
+**A product is missing** — confirm the product is **Published**, has a variant
+with a price, and the store status is **Active**.
+
+**A product image did not change** — upload the new image and select **Save
+product**. Replacing an image does not delete the old R2 object; that is a known
+limitation, not a display error.
+
+**Search cannot find a translated product** — search matches base fields first;
+translated search is not implemented.
+
+## Checkout and payments
+
+**Checkout cannot complete** — add at least one shipping option in
+**Shipping & tax**. Paid checkout also requires Stripe keys from the deployment
+operator.
+
+**A payment cannot be captured partially** — Stripe supports one capture per
+PaymentIntent; a partial capture releases the remainder.
+
+**A refund did not move money** — refunds recorded in **Returns & claims** are
+bookkeeping. Use the **Payment** panel's **Refund** action for a provider
+refund.
+
+## Email
+
+**No verification or order email** — in local development, email is skipped
+when `SMTP_HOST` is empty and logged in the dev server. In production, ask the
+deployment operator to check SMTP and the outbox Worker.
+
+## Plugins
+
+**A plugin has no effect** — confirm it is installed and enabled, its settings
+are valid, and its release is approved and not yanked. Check the installed
+plugin's invocation log.
+
+**A plugin asks for broad access** — installation grants every declared
+capability at once. Review the trust hash, capabilities, and allowed hosts
+before installing.
+
+## When to contact the operator
+
+Stripe, SMTP, custom domains, Cloudflare resources, and `PLATFORM_ADMIN_EMAILS`
+are deployment settings, not merchant settings. Contact the operator if these
+need changes.
+
+## Related
+
+- [FAQ](/merchants/faq)
+- [Current limitations](/reference/limitations)
+- [Orders overview](/merchants/orders/)

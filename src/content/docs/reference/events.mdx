@@ -1,0 +1,105 @@
+---
+title: Event catalog
+description: The event types EdgeCart writes to the outbox and delivers to webhooks and plugins.
+sidebar:
+  order: 20
+---
+
+EdgeCart writes an outbox event in the same transaction as a commerce change.
+The outbox Worker then fans each event out to subscribed webhook endpoints and
+to plugin async hooks. Event names are exact strings; patterns such as
+`order.*` are not supported.
+
+## Event envelope
+
+Every webhook delivery has the same envelope. The `data` object is
+event-specific.
+
+```json
+{
+  "id": "evt_...",
+  "type": "order.created",
+  "store_id": "store_...",
+  "aggregate_type": "order",
+  "aggregate_id": "order_...",
+  "data": {},
+  "created_at": 1735689600000
+}
+```
+
+Deduplicate by `id`: delivery is at least once. See
+[Webhooks & events](/developers/webhooks) for signatures and retries.
+
+## Orders
+
+| Event | Emitted when |
+|---|---|
+| `order.created` | Checkout completes and the order is created. |
+| `order.canceled` | An order is canceled. |
+| `order.archived` | An order is archived. |
+| `order.claimed` | A guest order is claimed by a customer account. |
+| `order_change.confirmed` | An order edit is confirmed and applied. |
+
+## Fulfillment
+
+| Event | Emitted when |
+|---|---|
+| `fulfillment.created` | A fulfillment is created for order items. |
+| `fulfillment.shipped` | A fulfillment is marked shipped. |
+| `fulfillment.delivered` | A fulfillment is marked delivered. |
+| `fulfillment.canceled` | A fulfillment is canceled. |
+
+## Payments
+
+| Event | Emitted when |
+|---|---|
+| `payment.authorized` | A payment session authorizes funds. |
+| `payment.captured` | A payment is captured, fully or partially. |
+| `payment.refunded` | A refund succeeds. |
+| `payment.refund_failed` | A refund attempt fails. |
+| `payment.refund_reversed` | A previously succeeded refund is reversed. |
+
+Provider webhook events from Stripe — for example `refund.created` — are
+inputs to EdgeCart, not EdgeCart event types. Subscribe to the `payment.*`
+events above instead.
+
+## Returns, claims, and exchanges
+
+| Event | Emitted when |
+|---|---|
+| `return.received` | A return is created and received into the flow. |
+| `return.canceled` | A return is canceled. |
+| `claim.received` | A claim is created for a damaged or incorrect item. |
+| `exchange.received` | An exchange is created. |
+
+## Promotions and campaigns
+
+| Event | Emitted when |
+|---|---|
+| `promotion.created` | A promotion is created. |
+| `promotion.updated` | A promotion is updated. |
+| `promotion.deleted` | A promotion is deleted. |
+| `campaign.created` | A campaign is created. |
+| `campaign.deleted` | A campaign is deleted. |
+
+## Plugin async hooks
+
+Plugins do not subscribe to raw event names. The outbox Worker maps a subset of
+events to plugin hooks:
+
+| Event | Plugin hook |
+|---|---|
+| `order.created` | `order:created` |
+| `payment.captured` | `order:paid` |
+| `fulfillment.shipped` | `order:fulfilled` |
+| `order.canceled` | `order:cancelled` |
+| `payment.refunded` | `refund:created` |
+
+The remaining events are webhook-only. See
+[Capabilities & hooks](/plugins/capabilities-hooks) for the plugin side.
+
+## Related
+
+- [Webhooks & events](/developers/webhooks)
+- [Operations & observability](/developers/operations)
+- [Understand the Observability module](/modules/observability)

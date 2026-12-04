@@ -1,0 +1,51 @@
+---
+title: Inventory
+description: How inventory items, stock locations, and variant availability work in EdgeCart.
+sidebar:
+  order: 55
+---
+
+Inventory in EdgeCart is managed at the variant level. An **inventory item**
+records stock for a variant at a **stock location**; the cart and checkout read
+the resulting availability.
+
+## Key concepts
+
+| Concept | Meaning |
+|---|---|
+| Inventory item | The stock record linked to a variant. |
+| Stock location | Where the stock is held. |
+| Available quantity | The quantity the storefront can sell. |
+
+## What the admin can do
+
+The product editor can **link an existing inventory item** to a variant. It does
+not create inventory items, stock locations, or edit stock levels.
+
+## What is API-only
+
+The Admin API manages the full inventory model:
+
+- create inventory items,
+- create stock locations,
+- link items to variants,
+- adjust stock levels.
+
+Use the [API reference](/api) and the
+[Catalog module](/modules/catalog) for the surrounding product model.
+
+<Aside type="note" title="No inventory management UI yet">
+  The admin does not expose inventory creation or stock-level editing. See
+  [current limitations](/reference/limitations).
+</Aside>
+
+## Verify
+
+- The variant shows the inventory item link in the product editor.
+- The storefront reports the variant as available only when stock rules allow.
+
+## Related
+
+- [Products overview](/merchants/products/)
+- [Understand the Catalog module](/modules/catalog)
+- [Current limitations](/reference/limitations)

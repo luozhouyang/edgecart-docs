@@ -1,0 +1,78 @@
+---
+title: Returns, claims & exchanges
+description: Stage and confirm returns and claims, receive items, and record refund bookkeeping.
+sidebar:
+  order: 30
+---
+
+The **Returns & claims** section on an order handles after-sale changes. Every
+request is staged as an order change and must be confirmed before it affects
+the order.
+
+## Before you start
+
+- The order is fulfilled or partially fulfilled.
+- You know which items and quantities are coming back.
+
+## Create a return or claim
+
+<Steps>
+  <Step title="Open the order">
+    Go to **Orders**, find the order, and open its detail page.
+  </Step>
+
+  <Step title="Select items">
+    In **Returns & claims**, enter a quantity next to each item in
+    **Select items for a new return or claim**.
+  </Step>
+
+  <Step title="Create the change">
+    Select **Create return** or **Create claim**. The change is staged.
+  </Step>
+
+  <Step title="Confirm">
+    Select **Confirm** on the staged entry. The order change moves to
+    confirmed.
+  </Step>
+</Steps>
+
+## Receive a return
+
+After a return is confirmed, select **Receive all** to mark the outstanding
+quantity as received. The return status moves to received or partially
+received.
+
+## Record a refund
+
+For a received return, enter a **Refund** amount in minor units and select
+**Record refund**. This records bookkeeping only.
+
+<Aside type="caution" title="Recording is not moving money">
+  A refund recorded here does not move money. Use the **Refund** action in the
+  **Payment** panel to issue a provider refund. The separation keeps the order
+  history and payment ledger consistent.
+</Aside>
+
+## Claims and exchanges
+
+- **Claims** follow the same create → confirm → receive flow.
+- **Exchanges** are displayed when they exist on the order. Creating an
+  exchange is API-only today.
+
+## Verify
+
+- The return or claim appears under its section with the expected status.
+- Received quantities reduce the outstanding quantity.
+- A recorded refund appears in the order-change bookkeeping, not as a provider
+  refund.
+
+<Aside type="note" title="Known boundaries">
+  Returns, claims, and exchanges are staged order changes; arbitrary order
+  editing is not supported. See [current limitations](/reference/limitations).
+</Aside>
+
+## Related
+
+- [Orders overview](/merchants/orders/)
+- [Capture a payment or issue a refund](/merchants/orders/payments-refunds)
+- [Understand the Order changes module](/modules/order-changes)
