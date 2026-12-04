@@ -35,8 +35,9 @@ const nimbusConfig = defineNimbusConfig({
     items: [
       "index",
       { label: "Merchant guide", autogenerate: { directory: "merchants" } },
-      { label: "Developer guide", autogenerate: { directory: "developers" } },
       { label: "Commerce modules", autogenerate: { directory: "modules" } },
+      { label: "Developer guide", autogenerate: { directory: "developers" } },
+      { label: "Plugin guide", autogenerate: { directory: "plugins" } },
       { label: "API reference", link: "/api" },
       { label: "Reference", autogenerate: { directory: "reference" } },
       { label: "Changelog", link: "/changelog" },

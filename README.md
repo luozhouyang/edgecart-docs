@@ -27,8 +27,9 @@ pnpm deploy       # astro check + build, then wrangler deploy
 
 - Pages live in `src/content/docs/`:
   - `merchants/` — store-owner tasks.
-  - `developers/` — self-hosting, APIs, and plugins.
   - `modules/` — business-domain overviews of the commerce modules.
+  - `developers/` — self-hosting, APIs, and webhooks.
+  - `plugins/` — sandboxed plugin development, admin UI, and storefront slots.
   - `reference/` — API conventions, limitations, and glossary.
 - Shared snippets live in `src/content/partials/`.
 - The API reference is generated from `src/api/openapi.yaml` and served at

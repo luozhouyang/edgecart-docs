@@ -11,10 +11,12 @@ Content lives in `src/content/docs/` as MDX. The local planning directory
 - Choose the right directory:
   - `/merchants/` — tasks performed in the storefront or admin. No deployment
     terminology, no secrets, no code walkthroughs.
-  - `/developers/` — self-hosting, local development, APIs, plugins, webhooks.
   - `/modules/` — business-domain overviews. Features, key concepts, how the
     module fits, related tasks and APIs. No schemas, DTOs, package internals, or
     workflow code.
+  - `/developers/` — self-hosting, local development, APIs, and webhooks.
+  - `/plugins/` — plugin runtime, manifest, hooks, admin UI, storefront slots,
+    and publishing.
   - `/reference/` — cross-cutting lookup pages. Limitations is the canonical
     list of unsupported behavior.
   - `/api/` — generated from `src/api/openapi.yaml`; do not hand-write operation
