@@ -6,10 +6,9 @@ import nimbus, {
 import { tableScroll } from "@cloudflare/nimbus-docs/markdown";
 
 const nimbusConfig = defineNimbusConfig({
-  // TODO(launch): set the production origin (no trailing slash) before
-  // publishing. It drives canonical URLs, absolute OG image URLs, robots.txt,
-  // sitemap, and the links in /llms.txt — leaving the placeholder breaks them.
-  site: "https://example.com",
+  // Production origin, no trailing slash. It drives canonical URLs, absolute OG
+  // image URLs, robots.txt, the sitemap, and the links in /llms.txt.
+  site: "https://edgecart.dev",
   title: "EdgeCart",
   description: "EdgeCart documentation for independent-store merchants and developers.",
   locale: "en",

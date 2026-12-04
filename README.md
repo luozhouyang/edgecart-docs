@@ -2,7 +2,7 @@
 
 Public documentation site for EdgeCart, built with
 [Cloudflare Nimbus](https://nimbus-docs.com) (Astro) and deployed to Cloudflare
-Workers Static Assets.
+Workers Static Assets at <https://edgecart.dev>.
 
 ## Requirements
 
@@ -53,7 +53,11 @@ pnpm lint:docs
 `docs/` holds local planning material and is intentionally ignored by git.
 It is not part of the published site.
 
-## Before deploying
+## Deployment
 
-Set `site` in `astro.config.ts` to the production origin, then attach the
-custom domain to the `edgecart-docs` Worker in the Cloudflare dashboard.
+The production origin is `https://edgecart.dev`, attached to the
+`edgecart-docs` Worker. Deploy the current build with:
+
+```sh
+pnpm deploy
+```
