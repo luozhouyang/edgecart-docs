@@ -13,8 +13,7 @@ const nimbusConfig = defineNimbusConfig({
   title: "EdgeCart",
   description: "EdgeCart documentation for independent-store merchants and developers.",
   locale: "en",
-  // No public repository yet; add the URL when the docs repo is public.
-  github: null,
+  github: "https://github.com/luozhouyang/edgecart-docs",
   socialImageAlt: "EdgeCart documentation",
   // Public Store and Admin API reference, generated from the curated spec.
   api: [
