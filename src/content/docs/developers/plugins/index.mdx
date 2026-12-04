@@ -1,0 +1,65 @@
+---
+title: Plugins
+description: Extend EdgeCart with sandboxed plugins — manifests, hooks, admin UI, storefront slots, and publishing.
+sidebar:
+  order: 85
+  label: Overview
+  group:
+    label: Plugins
+---
+
+Plugins let you extend EdgeCart without running code inside the main Worker.
+A plugin is a signed JavaScript bundle that executes in a Dynamic Worker
+sandbox and talks to the host through a narrow bridge.
+
+## How a plugin runs
+
+1. A publisher signs a bundle and publishes a release.
+2. An operator reviews and approves the release in the plugin registry.
+3. A merchant installs it with full-capability consent.
+4. The kernel invokes the plugin for its declared hooks.
+5. The host validates every result and recalculates totals; the plugin never
+   supplies a trusted total.
+
+The plugin code runs in the `edgecart-plugins` Worker with its own D1 access,
+R2 bundle bucket, and `LOADER` binding. The main app reaches it through the
+`PLUGIN_KERNEL` service binding. Dynamic Workers require the Workers Paid plan
+in production.
+
+## What a plugin can do
+
+| Surface | How it works |
+|---|---|
+| Cart and checkout | Synchronous hooks such as `cart:calculate` and `checkout:validate` propose adjustments or decisions. |
+| Orders and refunds | Async action hooks (`order:created`, `order:paid`, `refund:created`) delivered through the outbox. |
+| Admin UI | Declarative Block Kit pages and order panels rendered by the host. |
+| Storefront | Declarative blocks in fixed slots, plus iframes and forms. |
+| Storage and settings | Per-install settings (including encrypted secrets) and key-value storage. |
+| Network | `ctx.http.fetch` with host allow-lists and secret-header injection. |
+
+## Read next
+
+- [Build your first plugin](/developers/plugins/quickstart) — the loyalty
+  discount example from manifest to install.
+- [Plugin manifest](/developers/plugins/manifest) — every field and the bundle
+  contract.
+- [Capabilities and hooks](/developers/plugins/capabilities-hooks) — the full
+  permission and hook reference.
+- [PluginContext](/developers/plugins/context) — the API available inside a
+  plugin.
+- [Settings, secrets and storage](/developers/plugins/settings-storage).
+- [Admin UI with Block Kit](/developers/plugins/admin-ui).
+- [Storefront slots and blocks](/developers/plugins/storefront).
+- [CLI and registry publishing](/developers/plugins/cli-registry).
+
+<Aside type="caution" title="Full-capability consent">
+  Installing a plugin grants every capability in its manifest at once. Partial
+  grants are not supported. The consent dialog shows the trust hash,
+  capabilities, and allowed hosts before installation.
+</Aside>
+
+## Related
+
+- [Understand the Cart module](/modules/cart)
+- [Understand the Orders module](/modules/orders)
+- [Deployment](/developers/deployment)
