@@ -15,7 +15,7 @@ const nimbusConfig = defineNimbusConfig({
   locale: "en",
   github: "https://github.com/luozhouyang/edgecart-docs",
   socialImageAlt: "EdgeCart documentation",
-  // Public Store and Admin API reference, generated from the curated spec.
+  // Public Storefront API reference, generated from the curated spec.
   api: [
     {
       collection: "api",
@@ -25,7 +25,27 @@ const nimbusConfig = defineNimbusConfig({
         operations: {
           retrieveStorefrontConfig: "storefront-config",
           listStorefrontProducts: "store/products",
+          retrieveStorefrontProduct: "store/products/retrieve",
+          listStorefrontCategories: "store/categories",
+          listStorefrontCollections: "store/collections",
+          listStorefrontRegions: "store/regions",
           createStorefrontCart: "store/carts",
+          retrieveStorefrontCart: "store/carts/retrieve",
+          updateStorefrontCart: "store/carts/update",
+          addStorefrontCartLineItem: "store/carts/line-items/add",
+          updateStorefrontCartLineItem: "store/carts/line-items/update",
+          removeStorefrontCartLineItem: "store/carts/line-items/remove",
+          addStorefrontShippingMethod: "store/carts/shipping-methods/add",
+          removeStorefrontShippingMethod: "store/carts/shipping-methods/remove",
+          applyStorefrontPromotion: "store/carts/promotions/apply",
+          removeStorefrontPromotion: "store/carts/promotions/remove",
+          listStorefrontShippingOptions: "store/shipping-options",
+          createStorefrontPaymentCollection: "store/payment-collections",
+          createStorefrontPaymentSession: "store/payment-sessions/create",
+          authorizeStorefrontPaymentSession: "store/payment-sessions/authorize",
+          listStorefrontPaymentProviders: "store/payment-providers",
+          completeStorefrontCart: "store/carts/complete",
+          retrieveStorefrontOrder: "store/orders/retrieve",
         },
       },
     },

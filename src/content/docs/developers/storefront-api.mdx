@@ -36,6 +36,7 @@ supported locales, default currency, and publishable key. See the
 
 ```ts
 const { products } = await api.products.list({ limit: 20 });
+const product = await api.products.get(products[0].id);
 const cart = await api.carts.create({ region_id });
 const updated = await api.carts.lineItems.add(cart.id, {
   variant_id,
@@ -45,19 +46,36 @@ const updated = await api.carts.lineItems.add(cart.id, {
 
 Every keyed request sends `x-publishable-api-key`. The key is public by design;
 never use a secret key in a browser. See the generated operations for
-[listing products](/api/store/products) and
+[listing products](/api/store/products),
+[retrieving a product](/api/store/products/retrieve),
+[listing categories](/api/store/categories),
+[listing collections](/api/store/collections), and
 [creating a cart](/api/store/carts).
+
+Cart operations return the recalculated cart:
+[retrieve](/api/store/carts/retrieve),
+[update](/api/store/carts/update),
+[add a line item](/api/store/carts/line-items/add),
+[update a line item](/api/store/carts/line-items/update), and
+[remove a line item](/api/store/carts/line-items/remove).
 
 ## Checkout sequence
 
 1. Create or retrieve the cart.
-2. Add line items.
-3. Confirm the shipping option.
-4. Create a payment collection and session.
-5. Authorize the payment session.
-6. Complete the cart to create the order.
+2. Add line items and update the cart's email, addresses, and region.
+3. List [shipping options](/api/store/shipping-options) and
+   [add a shipping method](/api/store/carts/shipping-methods/add).
+4. Optionally [apply a promotion code](/api/store/carts/promotions/apply).
+5. [Create a payment collection](/api/store/payment-collections) for the cart.
+6. [Create a payment session](/api/store/payment-sessions/create) with the
+   `stripe` or `manual` provider.
+7. Authorize the session when the provider flow requires it, then
+   [complete the cart](/api/store/carts/complete) with an `Idempotency-Key`.
+8. Read the created order with the returned `guest_token` or the customer's
+   session: [retrieve an order](/api/store/orders/retrieve).
 
-The exact endpoints are in the [API reference](/api). The
+Completion runs merchant rules and plugin checkout hooks. A blocked rule fails
+the request before any order is written. The
 [Cart](/modules/cart), [Orders](/modules/orders), and
 [Payments](/modules/payments) modules explain what each step does.
 

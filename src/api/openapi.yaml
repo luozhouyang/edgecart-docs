@@ -3,11 +3,12 @@ info:
   title: EdgeCart API
   version: "0.1.0"
   description: |
-    Public Store and Admin API for an EdgeCart deployment.
+    Public Storefront API for an EdgeCart deployment.
 
-    Admin requests use the signed-in store member's session cookie and the
-    `x-store-id` header. Storefront requests use the publishable API key in
-    `x-publishable-api-key`. Money values are integer minor units.
+    Storefront requests use the publishable API key in
+    `x-publishable-api-key`. Money values are integer minor units. Admin
+    operations use a member session cookie and the `x-store-id` header; they
+    are documented in the Admin API guide rather than this Storefront spec.
 servers:
   - url: https://{store_domain}/api
     description: Your EdgeCart deployment
@@ -59,6 +60,8 @@ paths:
         for the region, currency, quantity, and customer context.
       tags:
         - Storefront
+      security:
+        - publishableKey: []
       parameters:
         - name: limit
           in: query
@@ -120,6 +123,206 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /store/products/{id}:
+    get:
+      operationId: retrieveStorefrontProduct
+      summary: Retrieve a storefront product
+      description: |
+        Returns one published product with its variants, prices, options,
+        images, categories, and collection. Prices are resolved for the region,
+        currency, quantity, and customer context.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: region_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: currency_code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: quantity
+          in: query
+          required: false
+          description: Quantity used to resolve quantity-based prices.
+          schema:
+            type: integer
+            minimum: 1
+        - name: locale
+          in: query
+          required: false
+          description: Locale used for translated product fields.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The product.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductEntity"
+        "401":
+          description: The publishable API key is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The product is not published or not visible in this sales channel.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/categories:
+    get:
+      operationId: listStorefrontCategories
+      summary: List storefront categories
+      description: |
+        Returns active, non-internal categories that contain at least one
+        published product visible to the storefront's sales channel.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: q
+          in: query
+          required: false
+          description: Search category name or handle.
+          schema:
+            type: string
+        - name: locale
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page of categories.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryList"
+        "401":
+          description: The publishable API key is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/collections:
+    get:
+      operationId: listStorefrontCollections
+      summary: List storefront collections
+      description: |
+        Returns collections that contain at least one published product visible
+        to the storefront's sales channel.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: q
+          in: query
+          required: false
+          description: Search collection title or handle.
+          schema:
+            type: string
+        - name: locale
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page of collections.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionList"
+        "401":
+          description: The publishable API key is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/regions:
+    get:
+      operationId: listStorefrontRegions
+      summary: List regions
+      description: Returns the regions configured for the store.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: A page of regions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegionList"
+        "401":
+          description: The publishable API key is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /store/carts:
     post:
       operationId: createStorefrontCart
@@ -129,6 +332,8 @@ paths:
         publishable key's store and can be linked to a signed-in customer.
       tags:
         - Storefront
+      security:
+        - publishableKey: []
       requestBody:
         required: true
         content:
@@ -141,19 +346,568 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - cart
-                properties:
-                  cart:
-                    $ref: "#/components/schemas/Cart"
+                $ref: "#/components/schemas/CartEntity"
         "400":
           description: The cart input is invalid.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /store/carts/{id}:
+    get:
+      operationId: retrieveStorefrontCart
+      summary: Retrieve a cart
+      description: Returns the cart with its current items, totals, and adjustments.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The cart.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEntity"
+        "404":
+          description: The cart does not exist in this store.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: updateStorefrontCart
+      summary: Update a cart
+      description: |
+        Updates cart-level fields such as email, locale, region, addresses, or
+        metadata. Send only the fields you want to change.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCartRequest"
+      responses:
+        "200":
+          description: The updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEntity"
+        "400":
+          description: The cart input is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts/{id}/line-items:
+    post:
+      operationId: addStorefrontCartLineItem
+      summary: Add a line item
+      description: Adds a variant to the cart, merging quantity with an existing line for the same variant.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddLineItemRequest"
+      responses:
+        "201":
+          description: The cart with the new line item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEntity"
+        "400":
+          description: The variant is invalid or unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts/{id}/line-items/{line_id}:
+    post:
+      operationId: updateStorefrontCartLineItem
+      summary: Update a line item quantity
+      description: Sets the quantity of an existing cart line item.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: line_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLineItemRequest"
+      responses:
+        "200":
+          description: The updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEntity"
+        "404":
+          description: The cart or line item does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: removeStorefrontCartLineItem
+      summary: Remove a line item
+      description: Removes a line item from the cart.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: line_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The deleted line item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeletedResponse"
+        "404":
+          description: The cart or line item does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts/{id}/shipping-methods:
+    post:
+      operationId: addStorefrontShippingMethod
+      summary: Add a shipping method
+      description: |
+        Adds a shipping method to the cart. Supply `shipping_option_id` to use a
+        configured option, or explicit `name` and `amount` for a custom method.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingMethodRequest"
+      responses:
+        "201":
+          description: The cart with the shipping method.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEntity"
+        "400":
+          description: The shipping method is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts/{id}/shipping-methods/{method_id}:
+    delete:
+      operationId: removeStorefrontShippingMethod
+      summary: Remove a shipping method
+      description: Removes a shipping method from the cart.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: method_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The deleted shipping method.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeletedResponse"
+        "404":
+          description: The cart or shipping method does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts/{id}/promotions:
+    post:
+      operationId: applyStorefrontPromotion
+      summary: Apply a promotion code
+      description: Applies a discount code to the cart and returns the recalculated cart.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyPromotionRequest"
+      responses:
+        "201":
+          description: The cart with the promotion applied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEntity"
+        "400":
+          description: The promotion code is invalid or cannot be applied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts/{id}/promotions/{promotion_id}:
+    delete:
+      operationId: removeStorefrontPromotion
+      summary: Remove a promotion
+      description: Removes an applied promotion from the cart and recalculates totals.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: promotion_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The recalculated cart.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEntity"
+        "404":
+          description: The cart or promotion does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/shipping-options:
+    get:
+      operationId: listStorefrontShippingOptions
+      summary: List shipping options
+      description: |
+        Returns shipping options available for a cart, country, currency, or
+        region. Supply `cart_id` to price options for that cart's items and
+        address.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: cart_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: country_code
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 2
+        - name: currency_code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: region_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The available shipping options.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingOptionList"
+        "401":
+          description: The publishable API key is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/payment-collections:
+    post:
+      operationId: createStorefrontPaymentCollection
+      summary: Create a payment collection
+      description: Creates a payment collection for a cart or an existing order.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentCollectionRequest"
+      responses:
+        "201":
+          description: The created payment collection.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentCollectionEntity"
+        "400":
+          description: The payment collection input is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/payment-collections/{id}/sessions:
+    post:
+      operationId: createStorefrontPaymentSession
+      summary: Create a payment session
+      description: |
+        Creates a provider session for the collection. The response includes the
+        session `data`, which may contain a provider `client_secret` for
+        confirming the payment in the browser.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentSessionRequest"
+      responses:
+        "201":
+          description: The payment collection with the new session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentCollectionEntity"
+        "400":
+          description: The provider or session input is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/payment-sessions/{id}/authorize:
+    post:
+      operationId: authorizeStorefrontPaymentSession
+      summary: Authorize a payment session
+      description: Authorizes the session with its provider and returns the payment collection.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The payment collection after authorization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentCollectionEntity"
+        "400":
+          description: The session cannot be authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/payment-providers:
+    get:
+      operationId: listStorefrontPaymentProviders
+      summary: List payment providers
+      description: |
+        Returns the payment providers available to the storefront and the
+        Stripe publishable key when Stripe is configured.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      responses:
+        "200":
+          description: The available providers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentProviders"
+        "401":
+          description: The publishable API key is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts/{id}/complete:
+    post:
+      operationId: completeStorefrontCart
+      summary: Complete a cart
+      description: |
+        Validates the cart, runs merchant and plugin checkout rules,
+        authorizes or captures payment, and creates the order. Send an
+        `Idempotency-Key` header so a retry does not create a second order.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Reuse the same key when retrying the same completion request.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The created order. Guest completions include a `guest_token` for later order reads.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderEntity"
+        "400":
+          description: The cart is not ready for checkout or a checkout rule blocked it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The cart was already completed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/orders/{id}:
+    get:
+      operationId: retrieveStorefrontOrder
+      summary: Retrieve an order
+      description: |
+        Returns an order for the signed-in customer, or for a guest who sends
+        the `x-guest-token` returned when the cart was completed.
+      tags:
+        - Storefront
+      security:
+        - publishableKey: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: x-guest-token
+          in: header
+          required: false
+          description: Guest order token returned by cart completion.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderEntity"
+        "404":
+          description: The order does not exist or is not visible to this buyer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
+  securitySchemes:
+    publishableKey:
+      type: apiKey
+      in: header
+      name: x-publishable-api-key
+      description: Public storefront key (`pk_...`). Safe to use in browsers.
   schemas:
     ProductList:
       type: object
@@ -237,6 +991,9 @@ components:
           type: [string, "null"]
         price_list_type:
           type: [string, "null"]
+    Metadata:
+      type: object
+      additionalProperties: true
     CreateCartRequest:
       type: object
       properties:
@@ -255,14 +1012,155 @@ components:
         sales_channel_id:
           type: string
         metadata:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/Metadata"
+    UpdateCartRequest:
+      type: object
+      properties:
+        email:
+          type: [string, "null"]
+          format: email
+        locale:
+          type: [string, "null"]
+        customer_id:
+          type: [string, "null"]
+          description: Ignored when the request carries a signed-in customer session.
+        region_id:
+          type: [string, "null"]
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        shipping_address:
+          oneOf:
+            - $ref: "#/components/schemas/AddressInput"
+            - type: "null"
+        billing_address:
+          oneOf:
+            - $ref: "#/components/schemas/AddressInput"
+            - type: "null"
+    AddressInput:
+      type: object
+      properties:
+        company:
+          type: [string, "null"]
+        first_name:
+          type: [string, "null"]
+        last_name:
+          type: [string, "null"]
+        address_1:
+          type: [string, "null"]
+        address_2:
+          type: [string, "null"]
+        city:
+          type: [string, "null"]
+        country_code:
+          type: [string, "null"]
+          minLength: 2
+          maxLength: 2
+        province:
+          type: [string, "null"]
+        postal_code:
+          type: [string, "null"]
+        phone:
+          type: [string, "null"]
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    Address:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        customer_id:
+          type: [string, "null"]
+        company:
+          type: [string, "null"]
+        first_name:
+          type: [string, "null"]
+        last_name:
+          type: [string, "null"]
+        address_1:
+          type: [string, "null"]
+        address_2:
+          type: [string, "null"]
+        city:
+          type: [string, "null"]
+        country_code:
+          type: [string, "null"]
+        province:
+          type: [string, "null"]
+        postal_code:
+          type: [string, "null"]
+        phone:
+          type: [string, "null"]
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    AddLineItemRequest:
+      type: object
+      required:
+        - variant_id
+      properties:
+        variant_id:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          default: 1
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    UpdateLineItemRequest:
+      type: object
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10000
+    ShippingMethodRequest:
+      type: object
+      properties:
+        shipping_option_id:
+          type: string
+          description: Use a configured shipping option.
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 500
+        amount:
+          type: integer
+          minimum: 0
+          description: Custom shipping amount in minor units.
+        is_tax_inclusive:
+          type: boolean
+          default: false
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    ApplyPromotionRequest:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          maxLength: 64
+    CartEntity:
+      type: object
+      required:
+        - cart
+      properties:
+        cart:
+          $ref: "#/components/schemas/Cart"
     Cart:
       type: object
       required:
         - id
         - currency_code
         - items
+        - shipping_methods
+        - promotions
         - subtotal
         - discount_total
         - tax_total
@@ -277,6 +1175,8 @@ components:
           type: [string, "null"]
         customer_id:
           type: [string, "null"]
+        sales_channel_id:
+          type: [string, "null"]
         email:
           type: [string, "null"]
         currency_code:
@@ -286,10 +1186,787 @@ components:
         completed_at:
           type: [string, "null"]
           format: date-time
+        shipping_address_id:
+          type: [string, "null"]
+        billing_address_id:
+          type: [string, "null"]
+        shipping_address:
+          oneOf:
+            - $ref: "#/components/schemas/Address"
+            - type: "null"
+        billing_address:
+          oneOf:
+            - $ref: "#/components/schemas/Address"
+            - type: "null"
         items:
           type: array
           items:
             $ref: "#/components/schemas/CartLineItem"
+        shipping_methods:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartShippingMethod"
+        promotions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartPromotion"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        item_total:
+          type: integer
+        item_subtotal:
+          type: integer
+        item_tax_total:
+          type: integer
+        original_item_total:
+          type: integer
+        original_item_subtotal:
+          type: integer
+        original_item_tax_total:
+          type: integer
+        shipping_total:
+          type: integer
+        shipping_subtotal:
+          type: integer
+        shipping_tax_total:
+          type: integer
+        original_shipping_total:
+          type: integer
+        original_shipping_subtotal:
+          type: integer
+        original_shipping_tax_total:
+          type: integer
+        discount_total:
+          type: integer
+        discount_tax_total:
+          type: integer
+        gift_card_total:
+          type: integer
+        gift_card_tax_total:
+          type: integer
+        subtotal:
+          type: integer
+        tax_total:
+          type: integer
+        total:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CartAdjustment:
+      type: object
+      required:
+        - id
+        - amount
+      properties:
+        id:
+          type: string
+        code:
+          type: [string, "null"]
+        promotion_id:
+          type: [string, "null"]
+        amount:
+          type: integer
+        is_tax_inclusive:
+          type: boolean
+        description:
+          type: [string, "null"]
+        provider_id:
+          type: [string, "null"]
+    CartTaxLine:
+      type: object
+      required:
+        - id
+        - rate
+      properties:
+        id:
+          type: string
+        description:
+          type: [string, "null"]
+        code:
+          type: [string, "null"]
+        rate:
+          type: number
+        provider_id:
+          type: [string, "null"]
+        tax_rate_id:
+          type: [string, "null"]
+    CartLineItem:
+      type: object
+      required:
+        - id
+        - cart_id
+        - title
+        - quantity
+        - unit_price
+        - total
+      properties:
+        id:
+          type: string
+        cart_id:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: [string, "null"]
+        thumbnail:
+          type: [string, "null"]
+        quantity:
+          type: integer
+        variant_id:
+          type: [string, "null"]
+        product_id:
+          type: [string, "null"]
+        product_title:
+          type: [string, "null"]
+        product_handle:
+          type: [string, "null"]
+        variant_sku:
+          type: [string, "null"]
+        variant_title:
+          type: [string, "null"]
+        requires_shipping:
+          type: boolean
+        is_discountable:
+          type: boolean
+        is_tax_inclusive:
+          type: boolean
+        unit_price:
+          type: integer
+          description: Price in minor units.
+        subtotal:
+          type: integer
+        discount_total:
+          type: integer
+        tax_total:
+          type: integer
+        total:
+          type: integer
+        original_subtotal:
+          type: integer
+        original_total:
+          type: integer
+        original_tax_total:
+          type: integer
+        adjustments:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartAdjustment"
+        tax_lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartTaxLine"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CartShippingMethod:
+      type: object
+      required:
+        - id
+        - cart_id
+        - name
+        - amount
+        - total
+      properties:
+        id:
+          type: string
+        cart_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: [string, "null"]
+        amount:
+          type: integer
+        is_tax_inclusive:
+          type: boolean
+        shipping_option_id:
+          type: [string, "null"]
+        subtotal:
+          type: integer
+        discount_total:
+          type: integer
+        tax_total:
+          type: integer
+        total:
+          type: integer
+        original_subtotal:
+          type: integer
+        original_total:
+          type: integer
+        original_tax_total:
+          type: integer
+        adjustments:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartAdjustment"
+        tax_lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartTaxLine"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CartPromotion:
+      type: object
+      required:
+        - id
+        - amount
+      properties:
+        id:
+          type: string
+        code:
+          type: [string, "null"]
+        amount:
+          type: integer
+    ProductEntity:
+      type: object
+      required:
+        - product
+      properties:
+        product:
+          $ref: "#/components/schemas/StorefrontProduct"
+    CategoryList:
+      type: object
+      required:
+        - categories
+        - count
+        - offset
+        - limit
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/StorefrontCategory"
+        count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    StorefrontCategory:
+      type: object
+      required:
+        - id
+        - name
+        - handle
+        - is_active
+        - rank
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: [string, "null"]
+        handle:
+          type: string
+        mpath:
+          type: [string, "null"]
+        is_active:
+          type: boolean
+        is_internal:
+          type: boolean
+        rank:
+          type: integer
+        parent_category_id:
+          type: [string, "null"]
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CollectionList:
+      type: object
+      required:
+        - collections
+        - count
+        - offset
+        - limit
+      properties:
+        collections:
+          type: array
+          items:
+            $ref: "#/components/schemas/StorefrontCollection"
+        count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    StorefrontCollection:
+      type: object
+      required:
+        - id
+        - title
+        - handle
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        handle:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    RegionList:
+      type: object
+      required:
+        - regions
+        - count
+        - offset
+        - limit
+      properties:
+        regions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Region"
+        count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    ShippingOptionList:
+      type: object
+      required:
+        - shipping_options
+      properties:
+        shipping_options:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShippingOption"
+    ShippingOption:
+      type: object
+      required:
+        - id
+        - name
+        - price_type
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price_type:
+          type: string
+        data:
+          $ref: "#/components/schemas/Metadata"
+        service_zone_id:
+          type: [string, "null"]
+        shipping_profile_id:
+          type: [string, "null"]
+        provider_id:
+          type: [string, "null"]
+        shipping_option_type_id:
+          type: [string, "null"]
+        prices:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShippingOptionPrice"
+        calculated_price:
+          oneOf:
+            - $ref: "#/components/schemas/CalculatedShippingPrice"
+            - type: "null"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+    ShippingOptionPrice:
+      type: object
+      required:
+        - id
+        - currency_code
+        - amount
+      properties:
+        id:
+          type: string
+        currency_code:
+          type: string
+        region_id:
+          type: [string, "null"]
+        amount:
+          type: integer
+    CalculatedShippingPrice:
+      type: object
+      required:
+        - calculated_amount
+        - original_amount
+        - currency_code
+      properties:
+        calculated_amount:
+          type: integer
+        original_amount:
+          type: integer
+        currency_code:
+          type: string
+        region_id:
+          type: [string, "null"]
+    CreatePaymentCollectionRequest:
+      type: object
+      properties:
+        cart_id:
+          type: string
+        order_id:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    CreatePaymentSessionRequest:
+      type: object
+      properties:
+        provider_id:
+          type: string
+          default: manual
+          examples:
+            - stripe
+        data:
+          $ref: "#/components/schemas/Metadata"
+        context:
+          $ref: "#/components/schemas/Metadata"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    PaymentCollectionEntity:
+      type: object
+      required:
+        - payment_collection
+      properties:
+        payment_collection:
+          $ref: "#/components/schemas/PaymentCollection"
+    PaymentCollection:
+      type: object
+      required:
+        - id
+        - status
+        - amount
+        - sessions
+        - payments
+      properties:
+        id:
+          type: string
+        cart_id:
+          type: [string, "null"]
+        order_id:
+          type: [string, "null"]
+        currency_code:
+          type: string
+        amount:
+          type: integer
+        authorized_amount:
+          type: integer
+        captured_amount:
+          type: integer
+        refunded_amount:
+          type: integer
+        completed_at:
+          type: [string, "null"]
+          format: date-time
+        status:
+          type: string
+          enum:
+            - not_paid
+            - awaiting
+            - authorized
+            - partially_authorized
+            - canceled
+            - failed
+            - partially_captured
+            - completed
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentSession"
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    PaymentSession:
+      type: object
+      required:
+        - id
+        - payment_collection_id
+        - provider_id
+        - status
+        - amount
+      properties:
+        id:
+          type: string
+        payment_collection_id:
+          type: string
+        currency_code:
+          type: string
+        amount:
+          type: integer
+        provider_id:
+          type: string
+        data:
+          $ref: "#/components/schemas/Metadata"
+        context:
+          $ref: "#/components/schemas/Metadata"
+        status:
+          type: string
+          enum:
+            - pending
+            - requires_more
+            - authorized
+            - error
+            - canceled
+            - pending_authorization
+        authorized_at:
+          type: [string, "null"]
+          format: date-time
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Payment:
+      type: object
+      required:
+        - id
+        - payment_collection_id
+        - amount
+        - provider_id
+      properties:
+        id:
+          type: string
+        payment_collection_id:
+          type: string
+        payment_session_id:
+          type: [string, "null"]
+        amount:
+          type: integer
+        currency_code:
+          type: string
+        provider_id:
+          type: string
+        data:
+          $ref: "#/components/schemas/Metadata"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        captured_at:
+          type: [string, "null"]
+          format: date-time
+        canceled_at:
+          type: [string, "null"]
+          format: date-time
+        captures:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentCapture"
+        refunds:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentRefund"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    PaymentCapture:
+      type: object
+      required:
+        - id
+        - payment_id
+        - amount
+      properties:
+        id:
+          type: string
+        payment_id:
+          type: string
+        amount:
+          type: integer
+        reference:
+          type: [string, "null"]
+        idempotency_key:
+          type: [string, "null"]
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+    PaymentRefund:
+      type: object
+      required:
+        - id
+        - payment_id
+        - amount
+        - status
+      properties:
+        id:
+          type: string
+        payment_id:
+          type: string
+        amount:
+          type: integer
+        reference:
+          type: [string, "null"]
+        idempotency_key:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [pending, succeeded, failed, canceled]
+        error:
+          type: [string, "null"]
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        created_at:
+          type: string
+          format: date-time
+    PaymentProviders:
+      type: object
+      required:
+        - payment_providers
+      properties:
+        payment_providers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentProvider"
+        publishable_key:
+          type: [string, "null"]
+          description: Stripe publishable key when Stripe is configured.
+    PaymentProvider:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          examples:
+            - stripe
+    OrderEntity:
+      type: object
+      required:
+        - order
+      properties:
+        order:
+          $ref: "#/components/schemas/Order"
+    Order:
+      type: object
+      required:
+        - id
+        - cart_id
+        - display_id
+        - status
+        - payment_status
+        - fulfillment_status
+        - currency_code
+        - items
+        - shipping_methods
+        - subtotal
+        - discount_total
+        - tax_total
+        - shipping_total
+        - total
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+        cart_id:
+          type: string
+        display_id:
+          type: integer
+        custom_display_id:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [pending, completed, draft, archived, canceled, requires_action]
+        payment_status:
+          type: string
+          enum:
+            - not_paid
+            - awaiting
+            - authorized
+            - partially_authorized
+            - captured
+            - partially_captured
+            - partially_refunded
+            - refunded
+            - canceled
+            - requires_action
+        fulfillment_status:
+          type: string
+          enum:
+            - not_fulfilled
+            - partially_fulfilled
+            - fulfilled
+            - partially_shipped
+            - shipped
+            - partially_delivered
+            - delivered
+            - canceled
+        version:
+          type: integer
+        region_id:
+          type: [string, "null"]
+        customer_id:
+          type: [string, "null"]
+        sales_channel_id:
+          type: [string, "null"]
+        email:
+          type: [string, "null"]
+          format: email
+        currency_code:
+          type: string
+        locale:
+          type: [string, "null"]
+        canceled_at:
+          type: [string, "null"]
+          format: date-time
+        shipping_address:
+          oneOf:
+            - $ref: "#/components/schemas/Address"
+            - type: "null"
+        billing_address:
+          oneOf:
+            - $ref: "#/components/schemas/Address"
+            - type: "null"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderLineItem"
+        shipping_methods:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderShippingMethod"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
         subtotal:
           type: integer
         discount_total:
@@ -306,10 +1983,14 @@ components:
         updated_at:
           type: string
           format: date-time
-    CartLineItem:
+        guest_token:
+          type: string
+          description: Only present in the cart completion response for a guest order.
+    OrderLineItem:
       type: object
       required:
         - id
+        - order_id
         - title
         - quantity
         - unit_price
@@ -317,9 +1998,13 @@ components:
       properties:
         id:
           type: string
+        order_id:
+          type: string
         title:
           type: string
         subtitle:
+          type: [string, "null"]
+        thumbnail:
           type: [string, "null"]
         quantity:
           type: integer
@@ -327,11 +2012,87 @@ components:
           type: [string, "null"]
         product_id:
           type: [string, "null"]
+        product_title:
+          type: [string, "null"]
+        product_handle:
+          type: [string, "null"]
+        variant_sku:
+          type: [string, "null"]
+        variant_title:
+          type: [string, "null"]
+        requires_shipping:
+          type: boolean
+        is_discountable:
+          type: boolean
+        is_tax_inclusive:
+          type: boolean
         unit_price:
           type: integer
-          description: Price in minor units.
+        subtotal:
+          type: integer
+        discount_total:
+          type: integer
+        tax_total:
+          type: integer
         total:
           type: integer
+        fulfilled_quantity:
+          type: integer
+        shipped_quantity:
+          type: integer
+        delivered_quantity:
+          type: integer
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    OrderShippingMethod:
+      type: object
+      required:
+        - id
+        - order_id
+        - name
+        - amount
+        - total
+      properties:
+        id:
+          type: string
+        order_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: [string, "null"]
+        amount:
+          type: integer
+        is_tax_inclusive:
+          type: boolean
+        shipping_option_id:
+          type: [string, "null"]
+        subtotal:
+          type: integer
+        discount_total:
+          type: integer
+        tax_total:
+          type: integer
+        total:
+          type: integer
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+    DeletedResponse:
+      type: object
+      required:
+        - id
+        - object
+        - deleted
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          examples:
+            - line_item
+        deleted:
+          type: boolean
+          enum: [true]
     StorefrontConfig:
       type: object
       required:
