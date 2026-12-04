@@ -1,0 +1,63 @@
+---
+title: Install and manage plugins
+description: Install a plugin, review its capabilities, configure settings, and uninstall it.
+sidebar:
+  order: 130
+---
+
+**Plugins** installs sandboxed extensions for the store. Plugins can adjust the
+cart, add storefront content, and add admin pages or order panels.
+
+## Install a plugin
+
+<Steps>
+  <Step title="Open the catalog">
+    Go to **Plugins**. The page lists **Installed plugins** and the releases
+    available to install.
+  </Step>
+
+  <Step title="Choose a release">
+    Select **Install** on an available release. A consent dialog opens.
+  </Step>
+
+  <Step title="Review the trust contract">
+    Check the **Trust hash**, the **Capabilities requested**, and the
+    **Allowed hosts**. All declared capabilities are granted together; partial
+    grants are not supported.
+  </Step>
+
+  <Step title="Confirm">
+    Check **I understand this plugin can access the listed capabilities** and
+    select **Install plugin**.
+  </Step>
+</Steps>
+
+## Manage an installed plugin
+
+Each installed plugin card provides:
+
+- **Enable / Disable** — turn the plugin on or off without uninstalling it.
+- **Settings** — edit schema-driven settings when the plugin declares them.
+- **Console** — open the plugin's admin pages when it provides an admin UI.
+- **Show invocation log** — inspect recent plugin invocations.
+- **Uninstall** — remove the plugin; confirm the warning that it stops running
+  for the store.
+
+## Verify
+
+- The plugin appears under **Installed plugins** as enabled or disabled.
+- Settings save and persist after a reload.
+- The storefront or admin shows the plugin's effect where it declares one.
+
+<Aside type="caution" title="Install is an all-or-nothing grant">
+  A plugin receives every capability declared in its manifest. Read the
+  capability list and allowed hosts before installing. See the
+  [Limitations](/reference/limitations) page for registry and delivery
+  boundaries.
+</Aside>
+
+## Related
+
+- [Understand the Catalog module](/modules/catalog)
+- [Commerce modules](/modules/)
+- [Current limitations](/reference/limitations)

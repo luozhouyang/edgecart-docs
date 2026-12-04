@@ -1,0 +1,59 @@
+---
+title: Products
+description: Find, filter, create, and edit products in the EdgeCart admin.
+sidebar:
+  order: 40
+  label: Overview
+  group:
+    label: Products
+---
+
+**Products** is the admin's catalog workspace. It lists what you sell, shows
+each product's status and variant count, and opens the editor for prices and
+images.
+
+## What you can do
+
+- **Search** by title, description, or handle.
+- **Filter** by product status: draft, proposed, published, or rejected.
+- **Create** a product with a title, optional handle, and starting status.
+- **Open** a product to edit its content, variants, prices, and images.
+
+The list loads 20 products at a time and shows:
+
+| Column | Meaning |
+|---|---|
+| Product | Thumbnail, title, and handle. |
+| Status | Draft, proposed, published, or rejected. |
+| Variants | How many purchasable variants the product has. |
+| Updated | The last time the product changed. |
+
+## Create a product
+
+Use the form above the list:
+
+1. Enter a **Title**.
+2. Optionally set a **Handle**; leave it empty to generate one from the title.
+3. Choose a **Status**. Use **Published** when you want it visible in the
+   storefront.
+4. Select **Create product**.
+
+The editor opens immediately. The next page covers the editor in detail.
+
+## Find and edit a product
+
+Use the search box and status filter to narrow the list, then select a product
+row. The editor is where you change the title, description, status, variants,
+prices, and images.
+
+<Aside type="note" title="Inventory is linked, not created here">
+  The product editor can link an existing inventory item to a variant. Creating
+  inventory items and stock locations, and editing stock levels, are API-only
+  today. See [current limitations](/reference/limitations).
+</Aside>
+
+## Related
+
+- [Create a product](/merchants/products/create)
+- [Understand the Catalog module](/modules/catalog)
+- [Product images and prices](/merchants/products/create#add-variants-and-prices)

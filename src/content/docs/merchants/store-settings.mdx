@@ -1,0 +1,63 @@
+---
+title: Store settings
+description: Edit the store name, handle, domain, logo, timezone, status, and storefront details.
+sidebar:
+  order: 20
+---
+
+**Store settings** controls the identity customers see and the defaults the
+storefront and API use. It is the only place to edit the deployment's store.
+
+## Before you start
+
+You need an `owner` or `admin` role on the store.
+
+## Steps
+
+<Steps>
+  <Step title="Open Store settings">
+    In the admin sidebar, choose **Store settings**. The page opens the
+    deployment's store; `/admin/stores` redirects here.
+  </Step>
+
+  <Step title="Edit the store identity">
+    Update any of these fields:
+
+    - **Name** — the store name shown in the admin and storefront.
+    - **Handle** — the URL-friendly store identifier.
+    - **Domain** — the store's public domain metadata. This is not the
+      Cloudflare custom-domain binding; your deployment operator configures
+      that on the Worker.
+    - **Timezone** — used for admin dates.
+    - **Status** — `active`, `inactive`, or `suspended`.
+    - **Description** — the store description used by the storefront.
+  </Step>
+
+  <Step title="Upload a logo">
+    Choose a logo file. The image uploads immediately; the page reminds you to
+    save the settings to keep it.
+  </Step>
+
+  <Step title="Save changes">
+    Select **Save changes**. The page confirms when the settings are saved.
+  </Step>
+</Steps>
+
+## Verify
+
+- The admin header shows the new store name.
+- The storefront reflects the new name, logo, and description after a reload.
+- The read-only panel shows the store's currency, locale, and store ID.
+
+<Aside type="note" title="Currency and locale are read-only here">
+  The store's currency and locale are set when the store is created. There is
+  no admin page for adding or removing locales yet; the storefront language
+  switcher appears only when additional locale rows exist. See
+  [current limitations](/reference/limitations).
+</Aside>
+
+## Related
+
+- [Understand the Sales module](/modules/sales)
+- [Storefront appearance](/merchants/storefront)
+- [Current limitations](/reference/limitations)

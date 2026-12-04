@@ -1,0 +1,49 @@
+---
+title: Storefront appearance
+description: What merchants can change in the EdgeCart storefront, and what is fixed.
+sidebar:
+  order: 120
+---
+
+The storefront at `/` is a fixed Tailwind/shadcn shell. Merchants can change the
+store identity, but not the layout or theme.
+
+## What you can change
+
+- **Store name, logo, and description** in **Store settings**.
+- **Handle and domain metadata** in **Store settings**.
+- **Locales**, when additional locale rows exist for the store; the language
+  switcher appears automatically.
+- **Products, categories, collections, and prices** through the catalog.
+- **Plugin slots** when an installed plugin renders storefront content.
+
+## Plugin slots
+
+Installed plugins can render in these storefront locations:
+
+- `product.detail.below`
+- `product.detail.sidebar`
+- `cart.footer`
+- `cart.empty`
+- `checkout.beforeSubmit`
+- `storefront.footer`
+- `storefront.chat`
+
+## What is fixed
+
+- The layout, typography, colors, and component styles.
+- Custom CSS, custom themes, and a theme editor.
+- The checkout shell and payment element.
+
+<Aside type="note" title="No theme editor">
+  Storefront theming is not implemented. If you need a custom storefront, use
+  the Store API and build your own front end. See
+  [current limitations](/reference/limitations) and the
+  [Storefront module](/modules/storefront).
+</Aside>
+
+## Related
+
+- [Store settings](/merchants/store-settings)
+- [Understand the Storefront module](/modules/storefront)
+- [Install plugins](/merchants/plugins)

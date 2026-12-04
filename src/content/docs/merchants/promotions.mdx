@@ -1,0 +1,47 @@
+---
+title: Discounts and campaigns
+description: Create code discounts and campaigns, and review their usage.
+sidebar:
+  order: 100
+---
+
+**Promotions** manages discount codes and campaigns. The cart evaluates
+promotions when calculating totals.
+
+## Create a discount code
+
+1. Open **Promotions**.
+2. In the **Promotions** form, enter a **Code**, such as `SAVE10`.
+3. Set the **Order discount %**.
+4. Select **Add**.
+
+The promotion appears in the table with its code, type, status, and usage. Use
+the delete action to remove it.
+
+## Create a campaign
+
+1. In **Campaigns**, enter a **Name**.
+2. Select **Add**.
+
+Campaigns group promotions and can carry a budget. The campaign row shows
+`budget used/limit` when a budget is set.
+
+## Verify
+
+- The code appears in **Promotions** with the expected status.
+- A shopper can apply the code at checkout and see the discount in the cart.
+- Usage counts increase after a completed order.
+
+<Aside type="note" title="The admin creates simple order discounts">
+  The admin form creates a code with an order-level percentage discount.
+  Advanced promotion types — line or shipping targets, buy-get rules,
+  automatic promotions, and campaign budgets — are configured through the
+  Admin API. Editing promotions is API-only today. See
+  [current limitations](/reference/limitations).
+</Aside>
+
+## Related
+
+- [Understand the Sales module](/modules/sales)
+- [Understand the Cart module](/modules/cart)
+- [Check current limitations](/reference/limitations)

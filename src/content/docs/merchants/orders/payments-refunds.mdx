@@ -1,0 +1,80 @@
+---
+title: Capture a payment or issue a refund
+description: Capture an authorized payment, issue a full or partial refund, or cancel an order.
+sidebar:
+  order: 20
+---
+
+Payment actions live in the **Payment** panel on the order detail page. Captures
+and refunds move money at the payment provider; the order-change panel only
+records return bookkeeping.
+
+## Before you start
+
+- You can see the order and its payment state.
+- You know the amount in integer minor units: `2050` means `$20.50`.
+- For a refund, the payment has captured funds available.
+
+## Capture a payment
+
+<Steps>
+  <Step title="Open the order">
+    Go to **Orders** and open the order.
+  </Step>
+
+  <Step title="Find the payment card">
+    In the **Payment** panel, review the status and the **Captured** and
+    **Refunded** totals.
+  </Step>
+
+  <Step title="Enter the capture amount">
+    Set **Capture amount** in minor units. The default is the remaining
+    authorized amount.
+  </Step>
+
+  <Step title="Capture">
+    Select **Capture**. The payment card updates with the captured total.
+  </Step>
+</Steps>
+
+## Refund a payment
+
+<Steps>
+  <Step title="Enter the refund amount">
+    In the same payment card, set **Refund amount** in minor units.
+  </Step>
+
+  <Step title="Refund">
+    Select **Refund**. Confirm the dialog: the action moves money at the
+    provider.
+  </Step>
+</Steps>
+
+## Cancel an order
+
+Use **Cancel order** in the Payment panel to cancel the order and release any
+remaining reservations. The confirmation dialog explains that reservations will
+be released.
+
+## Verify
+
+- **Captured** and **Refunded** show the expected totals.
+- The payment and order statuses reflect the action.
+- A refund appears in the payment's refund list with its provider status.
+
+<Aside type="caution" title="Stripe captures once">
+  Stripe supports one capture per PaymentIntent; a partial capture releases the
+  remainder. The manual provider supports cumulative captures. See
+  [current limitations](/reference/limitations).
+</Aside>
+
+<Aside type="note" title="Return refunds are separate">
+  A refund recorded in **Returns & claims** is bookkeeping. To move money, use
+  the **Refund** action in the Payment panel.
+</Aside>
+
+## Related
+
+- [Orders overview](/merchants/orders/)
+- [Fulfill and ship an order](/merchants/orders/fulfillment)
+- [Understand the Payments module](/modules/payments)

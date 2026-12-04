@@ -1,0 +1,74 @@
+---
+title: Create a product
+description: Add a product, variants, prices, and images in the EdgeCart admin.
+sidebar:
+  order: 50
+---
+
+This guide takes a new product from an empty draft to something a shopper can
+buy in the storefront.
+
+## Before you start
+
+- You are signed in with an `owner` or `admin` role.
+- You have a product image ready (optional).
+- You know the price. Prices are entered in integer minor units: `2050` means
+  `$20.50`.
+
+## Steps
+
+<Steps>
+  <Step title="Create the product shell">
+    Open **Products**, enter a **Title**, optionally set a **Handle**, and
+    choose a starting **Status**. Select **Create product**. The editor opens
+    for the new product.
+  </Step>
+
+  <Step title="Fill in the product details">
+    In the editor, update the **Title**, **Handle**, **Status**, and
+    **Description**, then select **Save product**.
+  </Step>
+
+  <Step title="Add a variant">
+    In the **Variants** section, add a **Title**, an optional **SKU**, an
+    optional **Price (minor units)**, and the currency. Select **Add variant**.
+
+    A product needs at least one variant before it can be sold.
+  </Step>
+
+  <Step title="Add more prices (optional)">
+    Use **Add price** to attach another price to a variant, for example a
+    different currency. Choose the variant, enter the amount in minor units,
+    and select **Add price**.
+  </Step>
+
+  <Step title="Upload images">
+    In the **Images** section, choose an image file. The upload happens
+    immediately; select **Save product** to keep the image on the product.
+  </Step>
+
+  <Step title="Publish and verify">
+    Set **Status** to **Published** and select **Save product**. Open the
+    storefront at `/` and find the product. If it is missing, confirm that it
+    has a variant with a price and that the store status is **Active**.
+  </Step>
+</Steps>
+
+## Verify
+
+- The product appears in **Products** with the expected status and variant
+  count.
+- The storefront product page shows the title, price, and image.
+- Adding the product to the cart shows the expected line total.
+
+<Aside type="caution" title="Image replacement does not clean up old files">
+  Product images are stored in R2 with a random key. Replacing an image does
+  not delete the previous object; orphan cleanup is not implemented. See
+  [current limitations](/reference/limitations).
+</Aside>
+
+## Related
+
+- [Products overview](/merchants/products/)
+- [Understand the Catalog module](/modules/catalog)
+- [Check current limitations](/reference/limitations)

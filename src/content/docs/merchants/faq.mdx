@@ -1,0 +1,64 @@
+---
+title: FAQ
+description: Quick answers to common EdgeCart merchant questions.
+sidebar:
+  order: 140
+---
+
+## Why does the admin say “membership required”?
+
+The deployment store already has an owner, and your account is not a member.
+Ask the owner or the deployment operator to add you. EdgeCart has one store per
+deployment and no store switcher.
+
+## Why is my product missing from the storefront?
+
+Check three things:
+
+1. The product **Status** is **Published**.
+2. At least one variant has a price.
+3. The store status is **Active** in **Store settings**.
+
+If it still does not appear, check whether it belongs to an unpublished
+category or collection.
+
+## Why can’t checkout complete?
+
+The storefront needs at least one shipping option. Paid checkout also needs
+Stripe keys configured by the deployment operator. Zero-total carts can complete
+without Stripe.
+
+## Why didn’t the verification or order email arrive?
+
+In local development, email is skipped when `SMTP_HOST` is empty and appears in
+the dev server output instead. In production, ask the deployment operator to
+check the SMTP and outbox worker configuration.
+
+## What is the difference between a return refund and a payment refund?
+
+A refund recorded in **Returns & claims** is bookkeeping. To move money, open
+the **Payment** panel on the order and issue a **Refund**.
+
+## Why can’t I edit a customer or promotion?
+
+The admin covers list, create, and delete for those records; editing is API-only
+today. Products have a full editor. See
+[current limitations](/reference/limitations).
+
+## Can I change the storefront theme?
+
+No. The storefront is a fixed shell. You can change the store name, logo,
+description, and domain in **Store settings**, and use plugins for storefront
+content. A custom storefront can be built on the Store API.
+
+## What am I granting when I install a plugin?
+
+Every capability declared in the plugin manifest, all at once. The install
+dialog lists the capabilities and allowed hosts; read them before confirming.
+See [Install and manage plugins](/merchants/plugins).
+
+## Related
+
+- [Set up your store](/merchants/getting-started)
+- [Store settings](/merchants/store-settings)
+- [Current limitations](/reference/limitations)

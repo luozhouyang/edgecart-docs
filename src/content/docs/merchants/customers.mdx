@@ -1,0 +1,49 @@
+---
+title: Customers
+description: Add customers, search buyer records, and manage customer groups.
+sidebar:
+  order: 90
+---
+
+**Customers** holds buyer records and the groups used by pricing and
+promotion rules.
+
+## Add a customer
+
+1. Open **Customers**.
+2. In the **Customers** form, enter an **Email** (required) and optionally a
+   **First name** and **Last name**.
+3. Select **Add**.
+
+The customer appears in the table with an **Account** column showing whether
+they have a storefront account.
+
+## Find a customer
+
+Use **Search email or name** above the table. The list shows the customer name,
+email, account status, and a delete action.
+
+## Manage customer groups
+
+Customer groups are used for group-specific prices and promotions.
+
+1. In **Customer groups**, enter a **Name**.
+2. Select **Add**.
+3. Use the delete action next to a group to remove it.
+
+## Verify
+
+- The new customer appears in the table.
+- The group appears in **Customer groups** and is available to pricing rules.
+
+<Aside type="note" title="Editing is API-only">
+  The admin covers listing, creating, and deleting customers and groups.
+  Editing customer records is done through the Admin API today. See
+  [current limitations](/reference/limitations).
+</Aside>
+
+## Related
+
+- [Understand the Sales module](/modules/sales)
+- [Discounts and campaigns](/merchants/promotions)
+- [Check current limitations](/reference/limitations)

@@ -1,0 +1,65 @@
+---
+title: Shipping & tax
+description: Configure fulfillment sets, service zones, shipping options, tax regions, and tax rates.
+sidebar:
+  order: 110
+---
+
+**Shipping & tax** is where you define how orders are delivered and taxed. The
+storefront cannot complete checkout until at least one shipping option exists.
+
+## Configure shipping
+
+<Steps>
+  <Step title="Create a fulfillment set">
+    In **Fulfillment**, enter a name such as `General` and select **Add set**.
+  </Step>
+
+  <Step title="Create a service zone">
+    In **Service zone**, choose the fulfillment set, enter a zone name such as
+    `Domestic`, and enter a country code such as `US`. Select **Add zone**.
+  </Step>
+
+  <Step title="Add a shipping option">
+    In **Shipping option**, choose the service zone, enter a name, an amount in
+    integer minor units, and a currency. Select **Add option**.
+
+    For example, amount `500` with currency `usd` is `$5.00`.
+  </Step>
+</Steps>
+
+## Configure tax
+
+<Steps>
+  <Step title="Add a tax region">
+    In **Tax**, enter a country code such as `US` and select **Add region**.
+  </Step>
+
+  <Step title="Add a tax rate">
+    Choose the tax region, enter a rate name, and set a rate between 0 and 100.
+    Leave **Applies to every line by default** checked if the rate should apply
+    automatically. Select **Add rate**.
+  </Step>
+</Steps>
+
+## Verify
+
+- The shipping option appears in the list under its service zone.
+- A storefront cart shows the shipping option at checkout.
+- The tax rate appears in the tax rate list with its region.
+
+<Aside type="caution" title="A missing shipping option blocks checkout">
+  If no shipping options exist, the storefront cannot complete checkout. Add at
+  least one option after creating the store.
+</Aside>
+
+<Aside type="note" title="Editing is limited">
+  The admin covers creating and deleting these records. Advanced edits are
+  API-only today. See [current limitations](/reference/limitations).
+</Aside>
+
+## Related
+
+- [Understand the Sales module](/modules/sales)
+- [Understand the Orders module](/modules/orders)
+- [Check current limitations](/reference/limitations)

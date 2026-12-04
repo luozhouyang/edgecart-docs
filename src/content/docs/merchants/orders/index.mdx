@@ -1,0 +1,53 @@
+---
+title: Orders
+description: Find orders, read their status, and open the order detail workflow.
+sidebar:
+  order: 60
+  label: Overview
+  group:
+    label: Orders
+---
+
+**Orders** is the starting point for everything after a shopper checks out.
+The list shows every order for the store and opens the detail page where you
+capture payments, fulfill items, and start returns.
+
+## Find an order
+
+Filter the list by:
+
+- **Status** — the order state, such as pending, completed, canceled, or
+  archived.
+- **Payment** — not paid, awaiting, authorized, captured, partially captured,
+  refunded, and related states.
+- **Fulfillment** — not fulfilled, partially fulfilled, fulfilled, shipped,
+  delivered, and related states.
+
+The table shows the order number, date, customer email (or **Guest**), payment
+status, fulfillment status, and total. The list loads 20 orders per page.
+
+## Open an order
+
+Select an order number. The detail page is the center of the order workflow:
+
+| Area | What it shows |
+|---|---|
+| **Items** | Product, variant, quantity, unit price, and line total. |
+| **Totals** | Subtotal, discounts, shipping, tax, and total. |
+| **Addresses** | Shipping and billing addresses. |
+| **Payment** | Payment state, captured/refunded amounts, capture and refund controls, and **Cancel order**. |
+| **Fulfillment** | Open items, existing fulfillments, tracking numbers, and ship/deliver actions. |
+| **Returns & claims** | Staged returns, claims, exchanges, and manual refund bookkeeping. |
+| **Plugin panels** | Order panels declared by installed plugins, when present. |
+
+## Common tasks
+
+- [Fulfill and ship an order](/merchants/orders/fulfillment)
+- [Capture a payment or issue a refund](/merchants/orders/payments-refunds)
+- [Understand the Orders module](/modules/orders)
+
+<Aside type="note" title="Orders come from checkout">
+  EdgeCart does not create draft orders and does not support arbitrary order
+  editing in the admin. Returns, claims, and exchanges are staged as order
+  changes. See [current limitations](/reference/limitations).
+</Aside>

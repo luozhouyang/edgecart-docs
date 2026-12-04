@@ -1,0 +1,59 @@
+---
+title: Fulfill and ship an order
+description: Create a fulfillment, add a tracking number, mark it shipped, and mark it delivered.
+sidebar:
+  order: 10
+---
+
+Fulfillment is managed from the order detail page. A fulfillment groups the
+items in a shipment and tracks it through packed, shipped, and delivered.
+
+## Before you start
+
+- The order has items that are not fulfilled yet.
+- You know the carrier tracking number if you are shipping now.
+
+## Steps
+
+<Steps>
+  <Step title="Open the order">
+    Go to **Orders**, find the order, and open its detail page.
+  </Step>
+
+  <Step title="Review open items">
+    In the **Fulfillment** panel, check **Status** and **Open items**. Open items
+    are the quantities that have not been assigned to a fulfillment.
+  </Step>
+
+  <Step title="Create the fulfillment">
+    Select **Fulfill all open items**. This creates a fulfillment for every
+    remaining item on the order.
+  </Step>
+
+  <Step title="Mark it shipped">
+    Enter the carrier **Tracking number** and select **Mark shipped**. The
+    fulfillment records the number and moves to the shipped state.
+  </Step>
+
+  <Step title="Mark it delivered">
+    After delivery, select **Mark delivered** on the fulfillment.
+  </Step>
+</Steps>
+
+## Verify
+
+- The order's **Fulfillment** status changes to reflect the fulfillment.
+- The fulfillment lists the tracking number and its shipped/delivered state.
+- Open items are zero after the fulfillment is created.
+
+<Aside type="note" title="Partial fulfillment is API-only">
+  The admin action fulfills all open items at once. The Admin API can create a
+  fulfillment with a subset of items and quantities; see the
+  [API reference](/api) and the [Orders module](/modules/orders).
+</Aside>
+
+## Related
+
+- [Orders overview](/merchants/orders/)
+- [Capture a payment or issue a refund](/merchants/orders/payments-refunds)
+- [Understand the Orders module](/modules/orders)
