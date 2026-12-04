@@ -1,0 +1,88 @@
+---
+title: Set up your store
+description: Sign in, claim the store, set its identity, and add your first product in the EdgeCart admin.
+sidebar:
+  order: 2
+---
+
+This quickstart takes you from a fresh EdgeCart deployment to a product that is
+visible in your storefront. It takes about 15 minutes.
+
+## Before you start
+
+- The URL of your EdgeCart deployment.
+- An email address you can use to sign in.
+- A product image (optional, but useful for checking the storefront).
+
+## Steps
+
+<Steps>
+  <Step title="Create your account">
+    Open `/signup` on your deployment and create an account. If email delivery
+    is configured, follow the verification link. In local development with no
+    SMTP host, auth email is skipped and logged in the dev server output.
+  </Step>
+
+  <Step title="Open the admin">
+    Go to `/admin`. The first signed-in user to open the admin becomes the
+    owner of the deployment's store. EdgeCart creates the store as **My Store**
+    with USD, en-US, and UTC defaults.
+  </Step>
+
+  <Step title="Set the store identity">
+    Open **Store settings** in the admin sidebar. Update **Name**, **Handle**,
+    and **Timezone** at minimum, then choose **Save changes**. You can also add
+    a **Domain**, **Description**, and **Logo**; the logo uploads before you
+    save.
+  </Step>
+
+  <Step title="Create your first product">
+    Open **Products**, enter a **Title**, optionally set a **Handle**, choose a
+    **Status**, and select **Create product**. Open the new product to add the
+    details customers will see.
+  </Step>
+
+  <Step title="Add a variant and price">
+    In the product editor, add a **Variant** with a title and an optional SKU.
+    Prices are whole numbers in minor units: `2050` means `$20.50`. Save the
+    product after adding the variant and its price.
+  </Step>
+
+  <Step title="Publish and check the storefront">
+    Set the product **Status** to **Published** and save. Open the storefront at
+    `/` and find the product in the catalog. If it is not there, confirm the
+    status, that it has a price, and that the store is active.
+  </Step>
+</Steps>
+
+## Verify
+
+- `/admin` opens without a membership error.
+- **Store settings** shows the name and timezone you saved.
+- The product appears on the storefront with its price.
+
+<Aside type="caution" title="Checkout needs payment configuration">
+  The storefront checkout requires Stripe keys configured by your deployment
+  operator. You can build and publish products without them, but a paid test
+  order will not complete until payments are configured.
+</Aside>
+
+## Next
+
+- [Understand the Catalog module](/modules/catalog)
+- [Understand the Orders module](/modules/orders)
+- [Check current limitations](/reference/limitations)
+
+## Troubleshooting
+
+**I see “membership required” in the admin.** The deployment store already has
+an owner, and your account is not a member. Ask the owner or deployment
+operator to add you.
+
+**My product is missing from the storefront.** Confirm that its status is
+**Published**, that it has at least one variant with a price, and that the store
+status is **Active** in **Store settings**.
+
+**I did not receive a verification email.** In local development, auth email is
+skipped when `SMTP_HOST` is empty; check the dev server output. In production,
+ask your deployment operator to check the SMTP settings.

@@ -1,0 +1,74 @@
+---
+title: Commerce modules
+description: How EdgeCart organizes commerce into business domains — catalog, cart, orders, payments, and more.
+sidebar:
+  order: 0
+  label: Overview
+  group:
+    label: Commerce modules
+---
+
+EdgeCart's commerce logic is split into nine modules. Each module owns one
+business domain and provides the behavior behind the admin screens, the
+storefront, and the API. The modules collaborate through services rather than
+reaching into each other's data.
+
+This section explains what each module is for, the concepts you need to know,
+and where the module appears in your store. It is a business overview, not a
+code reference; implementation details live in the developer guide and API
+reference.
+
+## Module map
+
+| Module | Covers | Read it when you need to… |
+|---|---|---|
+| [Core](/modules/core) | Shared commerce conventions: money, currency, IDs, errors, pagination, payment provider contract | Understand why prices are integers or how errors are shaped |
+| [Sales](/modules/sales) | Stores, team members, sales channels, API keys, customers, regions, tax, promotions | Set up the store, customers, taxes, or discounts |
+| [Catalog](/modules/catalog) | Products, variants, categories, collections, prices, translations, inventory | Add or organize what you sell |
+| [Cart](/modules/cart) | Cart lifecycle, line items, totals, plugin adjustments | Understand the cart before checkout |
+| [Storefront](/modules/storefront) | Storefront bootstrap, publishable key, store profile, locales | Connect a storefront or debug its configuration |
+| [Orders](/modules/orders) | Checkout, orders, cancellations, fulfillment | Process an order or ship it |
+| [Payments](/modules/payments) | Payment sessions, authorization, capture, refunds, provider webhooks | Capture money or refund an order |
+| [Order changes](/modules/order-changes) | Returns, claims, exchanges | Handle a return, claim, or exchange |
+| [Observability](/modules/observability) | Audit log, outbox, webhooks, email delivery | Connect webhooks or investigate delivery |
+
+## The purchase chain
+
+A normal purchase moves through the modules in a predictable order:
+
+1. **Catalog** provides the product, variant, and price.
+2. **Cart** collects line items and calculates totals, using Sales for the
+   region, customer, promotions, and tax context.
+3. **Orders** turns the completed cart into an order.
+4. **Payments** authorizes and captures the money.
+5. **Orders** handles fulfillment: create, ship, deliver, or cancel.
+6. **Order changes** handles anything after the sale: returns, claims, and
+   exchanges.
+
+**Sales** sits underneath the whole chain: it owns the store, the customer,
+regions, tax configuration, and promotions. **Storefront** provides the public
+configuration a storefront needs before it can call the keyed APIs.
+**Observability** records what happened and delivers webhooks and email.
+
+## What do you want to do?
+
+| Goal | Start with |
+|---|---|
+| Add a product and variants | [Catalog](/modules/catalog) |
+| Set up taxes for a country | [Sales](/modules/sales) |
+| Create a discount code | [Sales](/modules/sales) |
+| Understand why a cart total changed | [Cart](/modules/cart) |
+| Capture a payment or issue a refund | [Payments](/modules/payments) |
+| Ship an order | [Orders](/modules/orders) |
+| Process a return or exchange | [Order changes](/modules/order-changes) |
+| Receive order events in another system | [Observability](/modules/observability) |
+
+<Aside type="note" title="Modules are code boundaries, not a one-to-one copy of other platforms">
+  EdgeCart's modules are the packages that implement the platform. They do not
+  map one-to-one to every domain name you may know from another commerce
+  system. For example, tax and promotions live in **Sales**, and fulfillment
+  lives in **Orders**.
+</Aside>
+
+Start with [Catalog](/modules/catalog) if you are adding products, or
+[Sales](/modules/sales) if you are setting up the store itself.

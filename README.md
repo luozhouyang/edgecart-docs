@@ -25,9 +25,27 @@ pnpm deploy       # astro check + build, then wrangler deploy
 
 ## Content
 
-- Pages live in `src/content/docs/` as `.mdx`.
+- Pages live in `src/content/docs/`:
+  - `merchants/` — store-owner tasks.
+  - `developers/` — self-hosting, APIs, and plugins.
+  - `modules/` — business-domain overviews of the commerce modules.
+  - `reference/` — API conventions, limitations, and glossary.
 - Shared snippets live in `src/content/partials/`.
-- API reference specs will live in `src/api/` (see the implementation plan).
+- The API reference is generated from `src/api/openapi.yaml` and served at
+  `/api`.
+- Writing and review rules are in [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Checks
+
+Run the production build before `check`/`lint:docs` on a fresh checkout: the
+Nimbus link rules read the route list written by `astro build`.
+
+```sh
+pnpm typecheck
+pnpm build
+pnpm check
+pnpm lint:docs
+```
 
 ## Planning documents
 

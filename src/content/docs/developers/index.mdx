@@ -1,0 +1,57 @@
+---
+title: Developer guide
+description: Run EdgeCart locally, deploy it on Cloudflare, and build on its commerce APIs.
+sidebar:
+  order: 0
+  label: Overview
+  group:
+    label: Developer guide
+---
+
+EdgeCart is a TypeScript commerce platform built for Cloudflare Workers. A
+single Worker serves the storefront, the admin console, and the API. Commerce
+data lives in D1, product images in R2, and background work (webhooks, email,
+plugin hooks) moves through a Cloudflare Queue.
+
+<CardGrid>
+  <Card title="Local development" icon="ph:terminal-window" href="/developers/local-development">
+    Bootstrap the workspace, migrate D1, and run the app on localhost.
+  </Card>
+  <Card title="API reference" icon="ph:plugs-connected" href="/api">
+    Browse the generated Storefront API reference.
+  </Card>
+  <Card title="Commerce modules" icon="ph:squares-four" href="/modules/">
+    Understand the business domains behind the admin and the APIs.
+  </Card>
+  <Card title="Limitations" icon="ph:warning-circle" href="/reference/limitations">
+    Current boundaries, including features that are API-only or not built yet.
+  </Card>
+</CardGrid>
+
+## What is in the repository
+
+| Surface | What it does |
+|---|---|
+| `apps/edgecart` | Main Worker: storefront, admin, Hono API, Better Auth, D1 access. |
+| `apps/edgecart-plugins` | Plugin kernel: installs, releases, and runs plugin bundles in Dynamic Workers. |
+| `apps/edgecart-plugin-assets` | Serves plugin assets from R2 with strict content and framing rules. |
+| `apps/edgecart/workers/outbox` | Queue consumer for webhooks, email, and plugin hooks. |
+| `packages/commerce-*` | Narrow commerce packages: core, sales, catalog, cart, storefront, orders, payments, order changes, observability. |
+| `packages/admin-api`, `store-api`, `contract` | Typed clients and the shared API contract. |
+| `packages/plugin-*` | Plugin SDK, runtime, registry, blocks, and CLI. |
+
+## Start here
+
+The local development guide is the fastest way to a running store. It covers
+prerequisites, the D1 bootstrap, environment variables, and the first admin
+login.
+
+If you only need the API, the reference lists the current public operations.
+The API conventions page explains authentication, errors, pagination, money, and
+idempotency across both APIs.
+
+<Aside type="note" title="Single-store deployment">
+  The admin is single-store: the first signed-in user to open `/admin` owns the
+  deployment's store. The data model is still multi-store scoped (`store_id`,
+  `x-store-id`), but there is no store picker in the admin.
+</Aside>

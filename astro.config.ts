@@ -16,9 +16,28 @@ const nimbusConfig = defineNimbusConfig({
   // No public repository yet; add the URL when the docs repo is public.
   github: null,
   socialImageAlt: "EdgeCart documentation",
+  // Public Store and Admin API reference, generated from the curated spec.
+  api: [
+    {
+      collection: "api",
+      spec: "./src/api/openapi.yaml",
+      routes: {
+        convention: "resource-action-v2",
+        operations: { retrieveStorefrontConfig: "storefront-config" },
+      },
+    },
+  ],
   // The home page leads the sidebar; every other page joins it automatically.
   sidebar: {
-    items: ["index", { autogenerate: { collection: "docs" } }],
+    items: [
+      "index",
+      { label: "Merchant guide", autogenerate: { directory: "merchants" } },
+      { label: "Developer guide", autogenerate: { directory: "developers" } },
+      { label: "Commerce modules", autogenerate: { directory: "modules" } },
+      { label: "API reference", link: "/api" },
+      { label: "Reference", autogenerate: { directory: "reference" } },
+      { label: "Changelog", link: "/changelog" },
+    ],
   },
 });
 

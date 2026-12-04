@@ -1,0 +1,65 @@
+---
+title: Glossary
+description: The shared vocabulary used across EdgeCart's merchant and developer documentation.
+sidebar:
+  order: 20
+---
+
+The merchant guide, developer guide, commerce modules, and API reference use
+these terms consistently.
+
+## Commerce terms
+
+| Term | Meaning |
+|---|---|
+| Store | The deployment's selling entity. EdgeCart creates one store per deployment by default. |
+| Storefront | The customer-facing shop at `/`. |
+| Admin | The authenticated back office at `/admin`. |
+| Product | A sellable item with a title, handle, description, status, and images. |
+| Variant | A purchasable version of a product, such as a size or color. Prices and inventory attach to variants. |
+| Category | A node in the storefront's browse hierarchy. |
+| Collection | A curated group of products for merchandising. |
+| Price list | A set of prices applied to a customer, customer group, or context. |
+| Inventory item | The stock record linked to a variant at a stock location. |
+| Cart | A pending purchase with line items and totals. |
+| Line item | A variant in a cart or order, with a quantity and a price. |
+| Adjustment | A discount or surcharge on a line item, shipping, or the cart. |
+| Order | A confirmed purchase with line items, totals, customer details, and payment/fulfillment state. |
+| Fulfillment | A shipment or delivery group for some or all order items. |
+| Payment collection | The payment container for a cart or order. |
+| Payment session | A provider-specific payment attempt inside a collection. |
+| Authorization | A hold that reserves the payment amount before capture. |
+| Capture | The action that transfers authorized money. |
+| Refund | Returning captured money to the shopper. |
+| Return | Items coming back to the store. |
+| Claim | A reported problem with an order, such as a damaged or missing item. |
+| Exchange | A return paired with a replacement item. |
+| Order change | The versioned record of a return, claim, or exchange. |
+| Promotion | A discount rule, either a code or an automatic promotion. |
+| Campaign | A budgeted grouping for promotions and their usage limits. |
+| Region | A market defined by currency and countries. |
+| Tax region | The tax rules for a region and its countries. |
+| Sales channel | A scope that controls where products are available. |
+| Merchant rule | A deterministic, versioned rule that can adjust an order or block checkout. |
+
+## Developer terms
+
+| Term | Meaning |
+|---|---|
+| Minor units | The smallest unit of a currency. `2050` in USD means `$20.50`. |
+| Currency code | A lowercase ISO code such as `usd` or `eur`. |
+| Store scope | Commerce rows are scoped by `store_id`, even though the admin is single-store. |
+| Publishable key | A public storefront key (`pk_...`) sent in `x-publishable-api-key`. |
+| Secret key | A server-side API key. Only its hash is stored. |
+| `x-store-id` | The header that scopes Admin API requests to a store. |
+| Idempotency key | A repeated request key that prevents duplicate mutations. |
+| Error envelope | API errors use `{ type, message, code }`. |
+| List envelope | List responses use `{ <plural>, count, offset, limit }`. |
+| Outbox | A transactional event log consumed asynchronously for webhooks, email, and plugin hooks. |
+| Webhook endpoint | A URL subscribed to commerce events. |
+| Signature | `x-edgecart-signature: t=...,v1=...`, an HMAC over the timestamp and body. |
+| Plugin | A sandboxed bundle that extends cart, checkout, storefront, or admin behavior. |
+| Capability | A declared permission a plugin requests, such as reading a product or making an HTTP request. |
+| Hook | An event or extension point a plugin can handle, such as `order:paid`. |
+| Dynamic Worker | The isolated runtime where a plugin bundle executes. |
+| Commerce module | A package that owns a commerce domain, such as Catalog or Payments. |

@@ -23,3 +23,6 @@ pnpm-debug.log*
 
 # Local planning docs (not published)
 /docs/
+
+# Local browser-test artifacts
+.playwright-mcp/

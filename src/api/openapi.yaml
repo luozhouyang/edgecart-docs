@@ -1,0 +1,203 @@
+openapi: 3.1.0
+info:
+  title: EdgeCart API
+  version: "0.1.0"
+  description: |
+    Public Store and Admin API for an EdgeCart deployment.
+
+    Admin requests use the signed-in store member's session cookie and the
+    `x-store-id` header. Storefront requests use the publishable API key in
+    `x-publishable-api-key`. Money values are integer minor units.
+servers:
+  - url: https://{store_domain}/api
+    description: Your EdgeCart deployment
+    variables:
+      store_domain:
+        default: your-store.example.com
+        description: The domain that serves your EdgeCart Worker.
+tags:
+  - name: Storefront
+    description: Public storefront bootstrap and read APIs.
+paths:
+  /storefront-config:
+    get:
+      operationId: retrieveStorefrontConfig
+      summary: Retrieve storefront configuration
+      description: |
+        Returns the public bootstrap data a storefront needs before it can call
+        keyed APIs: the store profile, default region, supported locales, and
+        the publishable API key. This route does not require an API key.
+      tags:
+        - Storefront
+      parameters:
+        - name: handle
+          in: query
+          required: false
+          description: Store handle to resolve. Omit it to use the deployment's active store.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The storefront bootstrap configuration.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorefrontConfig"
+        "404":
+          description: No active store is available for this deployment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    StorefrontConfig:
+      type: object
+      required:
+        - store
+        - default_region
+        - default_currency_code
+        - supported_locales
+        - publishable_key
+      properties:
+        store:
+          $ref: "#/components/schemas/StorefrontStore"
+        default_region:
+          oneOf:
+            - $ref: "#/components/schemas/Region"
+            - type: "null"
+        default_currency_code:
+          type: [string, "null"]
+          description: Currency used before any region exists.
+          examples:
+            - usd
+        supported_locales:
+          type: array
+          description: Locale codes configured for the store. Empty disables the locale switcher.
+          items:
+            type: string
+          examples:
+            - [en-US]
+        publishable_key:
+          type: [string, "null"]
+          description: Public storefront key (`pk_...`), safe to expose to browsers.
+          examples:
+            - pk_live_example
+    StorefrontStore:
+      type: object
+      required:
+        - id
+        - name
+        - handle
+        - description
+        - logo_url
+      properties:
+        id:
+          type: string
+          examples:
+            - store_01JEXAMPLE
+        name:
+          type: string
+          examples:
+            - My Store
+        handle:
+          type: string
+          examples:
+            - my-store
+        description:
+          type: [string, "null"]
+        logo_url:
+          type: [string, "null"]
+          examples:
+            - /uploads/store-logo.png
+    Region:
+      type: object
+      required:
+        - id
+        - name
+        - currency_code
+        - automatic_taxes
+        - countries
+        - metadata
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          examples:
+            - United States
+        currency_code:
+          type: string
+          examples:
+            - usd
+        automatic_taxes:
+          type: boolean
+        countries:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegionCountry"
+        metadata:
+          type: object
+          additionalProperties: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    RegionCountry:
+      type: object
+      required:
+        - id
+        - iso_2
+        - iso_3
+        - num_code
+        - name
+        - display_name
+        - metadata
+      properties:
+        id:
+          type: string
+        iso_2:
+          type: string
+          examples:
+            - us
+        iso_3:
+          type: string
+          examples:
+            - usa
+        num_code:
+          type: string
+          examples:
+            - "840"
+        name:
+          type: string
+          examples:
+            - United States
+        display_name:
+          type: string
+          examples:
+            - United States
+        metadata:
+          type: object
+          additionalProperties: true
+    Error:
+      type: object
+      required:
+        - type
+        - message
+      properties:
+        type:
+          type: string
+          examples:
+            - not_found
+        message:
+          type: string
+          examples:
+            - No active store is available for this deployment
+        code:
+          type: string
+          examples:
+            - store_not_configured

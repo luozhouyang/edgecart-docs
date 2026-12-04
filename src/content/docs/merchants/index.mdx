@@ -1,0 +1,57 @@
+---
+title: Merchant guide
+description: Run your EdgeCart store from the admin console — setup, products, orders, and day-to-day operations.
+sidebar:
+  order: 0
+  label: Overview
+  group:
+    label: Merchant guide
+---
+
+This guide is for the people who run an EdgeCart store. You do not need to
+write code or manage Cloudflare resources; everything here happens in the
+storefront and the admin console.
+
+<Aside type="note" title="One deployment, one store">
+  EdgeCart's admin is single-store. The first signed-in user to open `/admin`
+  becomes the owner of the deployment's store, created as **My Store** with USD,
+  en-US, and UTC defaults. `/admin/stores` redirects to **Store settings**;
+  there is no store switcher.
+</Aside>
+
+## Start here
+
+<CardGrid>
+  <Card title="Set up your store" icon="ph:rocket-launch" href="/merchants/getting-started">
+    From your first sign-in to a product that is visible in the storefront.
+  </Card>
+  <Card title="Current limitations" icon="ph:warning-circle" href="/reference/limitations">
+    What the admin can and cannot do yet, and where to use the API instead.
+  </Card>
+</CardGrid>
+
+## The admin at a glance
+
+The admin sidebar is organized around the work you do:
+
+| Area | What you do there |
+|---|---|
+| **Dashboard** | Review recent revenue, order counts, and 30-day comparisons. |
+| **Orders** | Find orders, capture payments, refund, cancel, and manage fulfillment and order changes. |
+| **Products** | Create products, add variants and prices, and upload images. |
+| **Catalog** | Manage categories and collections. |
+| **Customers** | Browse customers and customer groups. |
+| **Promotions** | Create discount codes, automatic promotions, and campaigns. |
+| **Shipping & tax** | Configure fulfillment sets, service zones, shipping options, tax regions, and rates. |
+| **Plugins** | Install, enable, configure, and uninstall plugins. |
+| **Plugin registry** | Review, approve, yank, and reinstate plugin releases (operator-facing). |
+| **Merchant rules** | Write, activate, and simulate the deterministic rule DSL. |
+| **Store settings** | Edit the store name, handle, domain, description, logo, timezone, and status. |
+
+<Render file="deployment-settings" />
+
+## What the pages cover
+
+The merchant guide is being expanded around the admin navigation. The
+quickstart is the best first read; it walks through sign-in, store setup, and
+your first product.

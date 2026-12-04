@@ -1,0 +1,114 @@
+---
+title: Limitations
+description: The canonical list of EdgeCart's current boundaries and unsupported features.
+sidebar:
+  order: 30
+---
+
+This page is the canonical list of what EdgeCart does not support yet. Other
+pages link here instead of repeating the caveats.
+
+## Store and admin
+
+- **One deployment, one store.** The admin is single-store and has no store
+  picker. The first signed-in user to open `/admin` owns the deployment's store;
+  `/admin/stores` redirects to **Store settings**.
+- **Some records are API-only to edit.** The admin catalog, customer, and
+  promotion pages cover list, create, and delete. Editing those records is done
+  through the Admin API today. Products have a full editor.
+- **Inventory setup is API-only.** The product editor can link existing
+  inventory items, but creating inventory items and stock locations, and editing
+  stock levels, use the commerce API.
+- **No draft orders.** Orders come from checkout; arbitrary admin order editing
+  is not implemented.
+- **No locale management UI.** Store locales are configured on the store record.
+  The storefront switcher appears only when additional locale rows exist.
+- **No theme editor.** The storefront is a fixed Tailwind/shadcn shell. Merchants
+  can change the store name, logo, description, and domain, but not the theme or
+  custom CSS.
+
+## Catalog and checkout
+
+- **Image cleanup is not implemented.** Replacing a product image leaves the old
+  R2 object in place.
+- **Translated search is future work.** Search matches base title, subtitle,
+  description, and handle first; locale translations are applied after the
+  match.
+- **Cart line prices are snapshotted.** A line keeps the price it had when it was
+  added or updated, and when the cart's customer or region changes. Later
+  catalog or price-list changes do not reprice existing lines.
+- **Guest pricing rules fail closed.** Customer- and group-specific pricing rules
+  resolve only when the request carries a signed-in customer session.
+- **Checkout needs Stripe keys.** Paid checkout is blocked unless both
+  `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` from the same Stripe account
+  are configured by the deployment operator. Zero-total carts can still complete.
+- **Region rows are historical.** Region country rows created before the ISO
+  country dictionary was added keep their original blank ISO fields and display
+  names; new or updated rows store the full dictionary data.
+
+## Payments and refunds
+
+- **One capture per Stripe PaymentIntent.** A partial capture releases the
+  remainder. The manual provider supports cumulative captures.
+- **Some provider refunds wait for a webhook.** Only `pending` and
+  `requires_action` refunds wait for a later update; `failed` and `canceled`
+  attempts are audit rows and do not consume the refundable balance.
+- **Return refunds are bookkeeping.** Refunds recorded from the order-change
+  panel do not move money. Use the payment panel for an explicit capture or
+  refund.
+- **Late provider successes are capped.** A refund success that would exceed the
+  captured amount is rejected by a database constraint and acknowledged instead
+  of retried forever.
+- **Payment keys are deployment secrets.** Stripe keys are not entered in the
+  merchant admin, and EdgeCart does not support Stripe Connect or multiple
+  Stripe accounts.
+
+## Webhooks and email
+
+- **Webhook URL checks are lexical.** A hostname that resolves to a private or
+  loopback address, including DNS rebinding, cannot be detected inside the
+  Workers runtime. Only subscribe endpoints you control.
+- **Delivery is at least once.** Receivers must deduplicate by event ID.
+- **No wildcard event patterns.** Subscribe to exact event names or `["*"]`;
+  patterns such as `order.*` are not supported.
+- **A `410` response deactivates an endpoint.**
+- **The outbox worker is deployed separately.** Remote deployment requires the
+  `edgecart-outbox` and `edgecart-outbox-dlq` queues and the outbox Worker. It
+  also needs its own email configuration; the main app's SMTP secrets are not
+  shared automatically.
+- **Remote D1 migrations are separate.** Local migrations do not apply to the
+  remote database.
+
+## Plugins and marketplace
+
+- **Plugins receive full-capability consent.** Installing a plugin grants the
+  capabilities declared in its manifest; there is no per-capability approval
+  screen.
+- **The registry is self-hosted and single-operator.** Store admins can review,
+  approve, yank, and reinstate releases. A public marketplace with per-publisher
+  billing, percentage canaries, and a separate platform-admin role is not
+  implemented.
+- **Upgrades and rollbacks are full-release transitions.** The kill switch is
+  release yank.
+- **Plugin action delivery is at least once.** Plugins must deduplicate by event
+  ID.
+- **Plugin secrets are encrypted and write-only.** They are never serialized into
+  an invocation; `ctx.http.fetch` can inject a secret into a declared egress
+  host's header. Plugins never receive the stored plaintext.
+- **Plugin kernel `/v1` has no built-in rate limiter.** Public deployments should
+  put it behind a WAF or rate-limit rule.
+- **No public marketplace in the app.** The marketplace packages are groundwork;
+  there is no marketplace route or admin workflow yet.
+
+## Platform conventions
+
+- **Social login is not wired at runtime.** Email/password auth is configured;
+  GitHub and Google variables exist but are not active.
+- **The dashboard revenue headline uses the store's default currency.** Orders in
+  other currencies are counted in order totals but excluded from that headline,
+  so it is never a mixed-currency sum.
+- **Merchant customization is the deterministic rule DSL.** Arbitrary merchant
+  JavaScript, Durable Object facets, and hard monthly invocation quotas are not
+  implemented.
+- **Plugin usage counters are recorded.** `plugin_usage` tracks monthly counters
+  for future metering, but they are not enforced as quotas.

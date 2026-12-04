@@ -1,50 +1,49 @@
 ---
-title: Introduction
-description: What your product does, who it's for, and where to start.
+title: EdgeCart documentation
+description: Learn how to run an EdgeCart store, manage orders, and build on the EdgeCart commerce API.
 sidebar:
   order: 0
 ---
 
-Describe your product in two sentences: what it does, and who it's for. A reader should know within ten seconds whether they're in the right place.
+EdgeCart is a self-hosted commerce platform that runs on Cloudflare Workers. One
+deployment combines a customer storefront, an admin console, and a REST API,
+with commerce data in Cloudflare D1 and product images in R2.
 
-<Aside type="tip" title="This page is yours">
-  Edit `src/content/docs/index.mdx` and save. The page reloads with your changes.
+<CardGrid>
+  <Card title="Merchant guide" icon="ph:storefront" href="/merchants/">
+    Set up your store, add products, and handle orders in the admin console.
+  </Card>
+  <Card title="Developer guide" icon="ph:code" href="/developers/">
+    Run EdgeCart locally, deploy it to Cloudflare, and integrate with the APIs.
+  </Card>
+  <Card title="Commerce modules" icon="ph:squares-four" href="/modules/">
+    Learn how EdgeCart splits commerce into business domains.
+  </Card>
+  <Card title="API reference" icon="ph:plugs-connected" href="/api">
+    Browse the generated Storefront API reference.
+  </Card>
+</CardGrid>
+
+## How EdgeCart is put together
+
+- **Storefront** — the customer-facing shop at `/`: product browsing, cart,
+  checkout, account pages, and guest order lookup.
+- **Admin console** — the authenticated back office at `/admin`: orders,
+  products, catalog structure, customers, promotions, shipping and tax, plugins,
+  merchant rules, and store settings.
+- **Commerce API** — the Hono API and Better Auth routes under `/api`. The
+  storefront and admin both use it, and developers can call it directly.
+
+<Aside type="note" title="One deployment, one store">
+  EdgeCart's admin is single-store by default. The first signed-in user to open
+  `/admin` becomes the owner of the deployment's store. There is no store picker;
+  store identity is edited in **Store settings**.
 </Aside>
 
-## What you can do
+## Common tasks
 
-List the three things people come here to do, in the words they would use.
-
-- Something a reader can accomplish on day one.
-- Something they'll need once they're up and running.
-- Something that makes your product different.
-
-## Get started
-
-Show the shortest path to something working. Name the prerequisites first, then one command or one click at a time.
-
-<Steps>
-  <Step title="Install">
-    ```sh
-    npm install your-package
-    ```
-  </Step>
-  <Step title="See it work">
-    Show the one result that proves the setup worked.
-  </Step>
-</Steps>
-
-## Add your next page
-
-Create a file beside this one. It joins the sidebar as soon as you save.
-
-```mdx title="src/content/docs/quickstart.mdx"
----
-title: Quickstart
-description: From nothing to a working setup in five minutes.
----
-
-Your first guide starts here.
-```
-
-Before you publish, run `npx @cloudflare/nimbus-docs check` to catch mistakes before your readers do.
+- [Set up your store and add your first product](/merchants/getting-started)
+- [Run EdgeCart locally](/developers/local-development)
+- [Understand the Catalog module](/modules/catalog)
+- [Browse the API reference](/api)
+- [Check current limitations](/reference/limitations)
