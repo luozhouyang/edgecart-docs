@@ -49,8 +49,289 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /store/products:
+    get:
+      operationId: listStorefrontProducts
+      summary: List storefront products
+      description: |
+        Returns the published products visible to the current storefront context.
+        Send the publishable key in `x-publishable-api-key`. Prices are resolved
+        for the region, currency, quantity, and customer context.
+      tags:
+        - Storefront
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: region_id
+          in: query
+          required: false
+          description: Region used to resolve prices and availability.
+          schema:
+            type: string
+        - name: currency_code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: handle
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: collection_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          description: Search title, subtitle, description, or handle.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page of storefront products.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductList"
+        "401":
+          description: The publishable API key is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /store/carts:
+    post:
+      operationId: createStorefrontCart
+      summary: Create a cart
+      description: |
+        Creates a cart for the storefront. The cart is scoped to the
+        publishable key's store and can be linked to a signed-in customer.
+      tags:
+        - Storefront
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCartRequest"
+      responses:
+        "201":
+          description: The created cart.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - cart
+                properties:
+                  cart:
+                    $ref: "#/components/schemas/Cart"
+        "400":
+          description: The cart input is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
   schemas:
+    ProductList:
+      type: object
+      required:
+        - products
+        - count
+        - offset
+        - limit
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/StorefrontProduct"
+        count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    StorefrontProduct:
+      type: object
+      required:
+        - id
+        - title
+        - handle
+        - status
+        - variants
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: [string, "null"]
+        description:
+          type: [string, "null"]
+        handle:
+          type: string
+        thumbnail:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [draft, proposed, published, rejected]
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/StorefrontVariant"
+    StorefrontVariant:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        sku:
+          type: [string, "null"]
+        calculated_price:
+          oneOf:
+            - $ref: "#/components/schemas/CalculatedPrice"
+            - type: "null"
+        inventory_quantity:
+          type: [integer, "null"]
+    CalculatedPrice:
+      type: object
+      required:
+        - calculated_amount
+        - original_amount
+        - currency_code
+      properties:
+        calculated_amount:
+          type: integer
+          description: Price in minor units after price-list and customer rules.
+        original_amount:
+          type: integer
+        currency_code:
+          type: string
+        price_list_id:
+          type: [string, "null"]
+        price_list_type:
+          type: [string, "null"]
+    CreateCartRequest:
+      type: object
+      properties:
+        region_id:
+          type: string
+        customer_id:
+          type: string
+          description: Ignored when the request carries a signed-in customer session.
+        email:
+          type: string
+          format: email
+        currency_code:
+          type: string
+        locale:
+          type: string
+        sales_channel_id:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    Cart:
+      type: object
+      required:
+        - id
+        - currency_code
+        - items
+        - subtotal
+        - discount_total
+        - tax_total
+        - shipping_total
+        - total
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+        region_id:
+          type: [string, "null"]
+        customer_id:
+          type: [string, "null"]
+        email:
+          type: [string, "null"]
+        currency_code:
+          type: string
+        locale:
+          type: [string, "null"]
+        completed_at:
+          type: [string, "null"]
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartLineItem"
+        subtotal:
+          type: integer
+        discount_total:
+          type: integer
+        tax_total:
+          type: integer
+        shipping_total:
+          type: integer
+        total:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CartLineItem:
+      type: object
+      required:
+        - id
+        - title
+        - quantity
+        - unit_price
+        - total
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: [string, "null"]
+        quantity:
+          type: integer
+        variant_id:
+          type: [string, "null"]
+        product_id:
+          type: [string, "null"]
+        unit_price:
+          type: integer
+          description: Price in minor units.
+        total:
+          type: integer
     StorefrontConfig:
       type: object
       required:

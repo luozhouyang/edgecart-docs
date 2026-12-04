@@ -37,18 +37,35 @@ plugin hooks) moves through a Cloudflare Queue.
 | `apps/edgecart-plugin-assets` | Serves plugin assets from R2 with strict content and framing rules. |
 | `apps/edgecart/workers/outbox` | Queue consumer for webhooks, email, and plugin hooks. |
 | `packages/commerce-*` | Narrow commerce packages: core, sales, catalog, cart, storefront, orders, payments, order changes, observability. |
-| `packages/admin-api`, `store-api`, `contract` | Typed clients and the shared API contract. |
+| `packages/admin-api`, `storefront-api`, `contract` | Typed clients and the shared API contract. |
 | `packages/plugin-*` | Plugin SDK, runtime, registry, blocks, and CLI. |
 
-## Start here
+## Explore the guide
 
-The local development guide is the fastest way to a running store. It covers
-prerequisites, the D1 bootstrap, environment variables, and the first admin
-login.
+- [Local development](/developers/local-development) — bootstrap D1 and run
+  the storefront and admin on localhost.
+- [Architecture](/developers/architecture) — Workers, bindings, and request
+  flow.
+- [Configuration & secrets](/developers/configuration) — environment variables
+  and production secrets.
+- [Deploy to Cloudflare](/developers/deployment) — D1, R2, queues, secrets,
+  and the four Workers.
+- [Auth, roles & API keys](/developers/auth) — sessions, roles, publishable
+  keys, and secret keys.
+- [Admin API guide](/developers/admin-api) — typed client for back-office
+  automation.
+- [Storefront API guide](/developers/storefront-api) — build a storefront on the
+  public API.
+- [Webhooks & events](/developers/webhooks) — signatures, retries, and
+  de-duplication.
+- [Data model & migrations](/developers/data-model) — D1 schema and Drizzle.
+- [Testing](/developers/testing) — unit, integration, and CLI suites.
+- [Package boundaries](/developers/packages) — how the commerce packages fit
+  together.
 
-If you only need the API, the reference lists the current public operations.
-The API conventions page explains authentication, errors, pagination, money, and
-idempotency across both APIs.
+The [API reference](/api) lists the current public operations, and
+[API conventions](/reference/api-conventions) explains authentication, errors,
+pagination, money, idempotency, and rate limits.
 
 <Aside type="note" title="Single-store deployment">
   The admin is single-store: the first signed-in user to open `/admin` owns the

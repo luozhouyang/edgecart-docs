@@ -1,0 +1,80 @@
+---
+title: Storefront API guide
+description: Build a storefront with the EdgeCart Storefront API and publishable key.
+sidebar:
+  order: 70
+---
+
+The Storefront API is the public surface behind the EdgeCart storefront. It is
+designed for browsers: the key is publishable, and customer data uses the
+customer's session.
+
+## Bootstrap without a key
+
+A browser cannot send a publishable key before it has one, so the first call is
+key-free:
+
+```ts
+import {
+  createStorefrontApi,
+  fetchStorefrontConfig,
+} from "@edgecart/storefront-api";
+
+const config = await fetchStorefrontConfig("demo");
+
+const api = createStorefrontApi({
+  publishableKey: config.publishable_key!,
+  apiBaseUrl: "https://shop.example/api",
+});
+```
+
+`fetchStorefrontConfig(handle?)` returns the store profile, default region,
+supported locales, default currency, and publishable key. See the
+[operation reference](/api/storefront-config).
+
+## Browsing and cart
+
+```ts
+const { products } = await api.products.list({ limit: 20 });
+const cart = await api.carts.create({ region_id });
+const updated = await api.carts.lineItems.add(cart.id, {
+  variant_id,
+  quantity: 1,
+});
+```
+
+Every keyed request sends `x-publishable-api-key`. The key is public by design;
+never use a secret key in a browser. See the generated operations for
+[listing products](/api/store/products) and
+[creating a cart](/api/store/carts).
+
+## Checkout sequence
+
+1. Create or retrieve the cart.
+2. Add line items.
+3. Confirm the shipping option.
+4. Create a payment collection and session.
+5. Authorize the payment session.
+6. Complete the cart to create the order.
+
+The exact endpoints are in the [API reference](/api). The
+[Cart](/modules/cart), [Orders](/modules/orders), and
+[Payments](/modules/payments) modules explain what each step does.
+
+## Customer accounts
+
+Customer account routes require the customer's session cookie in addition to
+the publishable key. Guest carts are stored in the browser's `sessionStorage`
+and synced through the API.
+
+## Errors
+
+Non-2xx responses become `StorefrontApiError` with `status`, `type`, and `code`.
+Guest reads fail customer- and group-specific pricing rules closed; a signed-in
+customer session is required for those rules.
+
+## Related
+
+- [API conventions](/reference/api-conventions)
+- [Understand the Storefront module](/modules/storefront)
+- [Admin API guide](/developers/admin-api)

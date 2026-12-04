@@ -23,7 +23,11 @@ const nimbusConfig = defineNimbusConfig({
       spec: "./src/api/openapi.yaml",
       routes: {
         convention: "resource-action-v2",
-        operations: { retrieveStorefrontConfig: "storefront-config" },
+        operations: {
+          retrieveStorefrontConfig: "storefront-config",
+          listStorefrontProducts: "store/products",
+          createStorefrontCart: "store/carts",
+        },
       },
     },
   ],
