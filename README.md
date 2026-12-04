@@ -1,0 +1,40 @@
+# EdgeCart Docs
+
+Public documentation site for EdgeCart, built with
+[Cloudflare Nimbus](https://nimbus-docs.com) (Astro) and deployed to Cloudflare
+Workers Static Assets.
+
+## Requirements
+
+- Node.js 22.23.4+
+- pnpm
+
+## Commands
+
+```sh
+pnpm install
+pnpm dev          # local dev server
+pnpm build        # production build to dist/
+pnpm preview      # preview the Astro build
+pnpm preview:cf   # preview the production build with wrangler
+pnpm typecheck    # astro check
+pnpm lint:docs    # Nimbus authoring lint
+pnpm check        # Nimbus preflight (env, structure, authoring, types)
+pnpm deploy       # astro check + build, then wrangler deploy
+```
+
+## Content
+
+- Pages live in `src/content/docs/` as `.mdx`.
+- Shared snippets live in `src/content/partials/`.
+- API reference specs will live in `src/api/` (see the implementation plan).
+
+## Planning documents
+
+`docs/` holds local planning material and is intentionally ignored by git.
+It is not part of the published site.
+
+## Before deploying
+
+Set `site` in `astro.config.ts` to the production origin, then attach the
+custom domain to the `edgecart-docs` Worker in the Cloudflare dashboard.
